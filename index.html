@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leitor de QR Code</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Leitor de QR Code</h1>
+    <div id="qr-reader"></div>
+    <div id="result"></div>
+    <button class="btn-restart" onclick="restartScanner()">Escanear novamente</button>
+  </div>
+
+  <!-- Importando o html5-qrcode -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.0.9/dist/html5-qrcode.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
