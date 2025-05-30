@@ -3,6 +3,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginBtn = document.getElementById('login-btn');
   const qrScannerBtn = document.getElementById('qr-scanner-btn');
   const errorMsg = document.getElementById('error-message');
+  const loadingIndicator = document.getElementById('loading-indicator');
+
+  // Configuração inicial
+  phoneInput.focus();
+  loginBtn.classList.add('btn-login');
+
+  function showLoading(show) {
+    loginBtn.disabled = show;
+    loadingIndicator.style.display = show ? 'block' : 'none';
+    loginBtn.style.display = show ? 'none' : 'block';
+  }
+
+  function showError(message) {
+    errorMsg.textContent = message;
+    errorMsg.style.display = 'block';
+    setTimeout(() => {
+      errorMsg.style.opacity = '0';
+      setTimeout(() => {
+        errorMsg.style.display = 'none';
+        errorMsg.style.opacity = '1';
+      }, 300);
+    }, 5000);
+  }
 
   loginBtn.addEventListener('click', handleLogin);
 
