@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atendente Barraca - Quermesse</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/scanner.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Atendente Barraca</h1>
+      <button id="logout-btn" class="btn-icon">
+        <img src="assets/icons/logout.svg" alt="Sair">
+      </button>
+    </header>
+    
+    <div id="scanner-section">
+      <div id="qr-reader"></div>
+      <button id="cancel-scan" class="btn-secondary">Cancelar</button>
+    </div>
+    
+    <div id="operation-section" class="hidden">
+      <div id="guest-info"></div>
+      
+      <div id="products-container" class="products-grid">
+        <!-- Produtos serão carregados dinamicamente -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/qrcode-generator.js"></script>
+  <script src="js/scanner-barraca.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.0.9/dist/html5-qrcode.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Crédito - Quermesse</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/convidado.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Meu Crédito</h1>
+      <button id="logout-btn" class="btn-icon">
+        <img src="assets/icons/logout.svg" alt="Sair">
+      </button>
+    </header>
+    
+    <div class="balance-card">
+      <div class="balance-info">
+        <span>Saldo disponível</span>
+        <h2 id="balance">R$ 0,00</h2>
+      </div>
+      <button id="refresh-btn" class="btn-icon">
+        <img src="assets/icons/refresh.svg" alt="Atualizar">
+      </button>
+    </div>
+    
+    <div class="qrcode-section">
+      <div id="qr-code"></div>
+      <p>Apresente este QR Code nas barracas</p>
+    </div>
+    
+    <div class="transactions">
+      <h3>Últimas transações</h3>
+      <ul id="transactions-list"></ul>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/qrcode-generator.js"></script>
+  <script src="js/convidado.js"></script>
+</body>
+</html>

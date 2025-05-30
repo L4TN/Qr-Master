@@ -1,0 +1,36 @@
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quermesse - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <div class="login-container">
+    <img src="assets/images/logo-quermesse.png" alt="Logo Quermesse" class="logo">
+    <h1>Sistema de Créditos</h1>
+    
+    <div class="input-group">
+      <label for="phone-input">Digite seu telefone:</label>
+      <input type="tel" id="phone-input" placeholder="Ex: 11987654321 ou 987654321">
+    </div>
+    
+    <button id="login-btn" class="btn-primary">Acessar</button>
+    
+    <div class="alternative-login">
+      <p>ou</p>
+      <button id="qr-scanner-btn" class="btn-secondary">
+        <img src="assets/icons/scan.svg" alt="Scan"> Ler QR Code
+      </button>
+    </div>
+    
+    <div id="error-message" class="error-message"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/qrcode-generator.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
