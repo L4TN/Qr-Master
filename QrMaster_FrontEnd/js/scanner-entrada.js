@@ -92,6 +92,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const [phone, guuid] = parts;
+      // Validate phone has DDD (2 digits + 8-9 digits)
+      if (phone.length < 10 || phone.length > 11) {
+        showMessage('Telefone inválido! Deve incluir DDD.', 'error');
+        restartScanner();
+        return;
+      }
       currentGuestId = `${phone}-${guuid}`;
       
       showMessage('QR Code lido! Buscando dados...', 'success');

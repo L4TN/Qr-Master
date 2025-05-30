@@ -39,7 +39,7 @@ const CONFIG = {
   
   // 6. Configurações para Desenvolvimento
   DEV: {
-    BYPASS_PHONE: '999999999',
+    BYPASS_PHONE: '11999999999', // Now with DDD
     GUEST_DATA: {
       CREDIT: 100.00,
       PRODUCTS: [

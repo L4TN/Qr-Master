@@ -4,7 +4,8 @@ function formatPhone(phone) {
 
 function isValidPhone(phone) {
   const cleaned = formatPhone(phone);
-  return cleaned.length >= 8 && cleaned.length <= 11;
+  // Must have DDD (2 digits) + 8-9 digits
+  return cleaned.length === 10 || cleaned.length === 11;
 }
 
 function formatCurrency(value) {
