@@ -9,6 +9,18 @@ document.addEventListener('DOMContentLoaded', () => {
   phoneInput.focus();
   loginBtn.classList.add('btn-login');
 
+  // Apply mask on input
+  phoneInput.addEventListener('input', () => {
+    applyPhoneMask(phoneInput);
+  });
+
+  // Validate on blur
+  phoneInput.addEventListener('blur', () => {
+    if (phoneInput.value && !isValidPhone(phoneInput.value)) {
+      showError('Formato inválido. Use (DD) 9XXXX-XXXX');
+    }
+  });
+
   function showLoading(show) {
     loginBtn.disabled = show;
     loadingIndicator.style.display = show ? 'block' : 'none';

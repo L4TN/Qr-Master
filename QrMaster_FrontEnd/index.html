@@ -12,8 +12,13 @@
     <h1>Sistema de Créditos</h1>
     
     <div class="input-group">
-      <label for="phone-input">Digite seu telefone:</label>
-      <input type="tel" id="phone-input" placeholder="Ex: 11987654321 ou 987654321">
+      <label for="phone-input">Digite seu telefone com DDD:</label>
+      <input type="tel" id="phone-input" 
+             placeholder="(11) 98765-4321" 
+             pattern="\(\d{2}\) \d{5}-\d{4}" 
+             maxlength="15"
+             required>
+      <span class="input-hint">Formato: (DDD) 9XXXX-XXXX</span>
     </div>
     
     <button id="login-btn" class="btn-primary">Acessar</button>
