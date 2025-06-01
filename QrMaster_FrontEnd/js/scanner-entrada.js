@@ -78,20 +78,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const isDevMode = localStorage.getItem('attendantData')?.includes('DEV-ATENDENTE');
       
       if (!isDevMode && !QRGenerator.validate(decodedText)) {
-        showMessage('QR Code inválido ou expirado!', 'error');
+        showMessage('Telefone inválido no QR Code!', 'error');
         restartScanner();
         return;
       }
 
-      // Extrai dados do QR Code
-      const parts = decodedText.split('-');
-      if (parts.length < 2) {
-        showMessage('Formato de QR Code inválido!', 'error');
-        restartScanner();
-        return;
-      }
-
-      const [phone, guuid] = parts;
+      const phone = decodedText; // QR Code contém apenas o telefone
       // Validate phone has DDD (2 digits + 8-9 digits)
       if (phone.length < 10 || phone.length > 11) {
         showMessage('Telefone inválido! Deve incluir DDD.', 'error');
@@ -163,20 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/creditar`, {
-          method: 'POST',
-          headers: { 
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${attendant.Id}`
-          },
-          body: JSON.stringify({
-            qrcode_id: guestId,
-            valor: value,
-            atendente_id: attendant.Id
-          })
-        });
-        
-        const result = await response.json();
+        const result = await ApiService.creditBalance(guestId, value, attendant.Id);
         
         if (response.ok) {
           alert(`✔ Crédito de ${formatCurrency(value)} adicionado!\nNovo saldo: ${formatCurrency(result.novo_saldo)}`);

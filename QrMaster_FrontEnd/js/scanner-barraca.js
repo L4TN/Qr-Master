@@ -100,20 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const isDevMode = localStorage.getItem('attendantData')?.includes('DEV-ATENDENTE');
       
       if (!isDevMode && typeof QRGenerator !== 'undefined' && !QRGenerator.validate(decodedText)) {
-        showMessage('QR Code inválido ou expirado!', 'error');
+        showMessage('Telefone inválido no QR Code!', 'error');
         restartScanner();
         return;
       }
 
-      // Extrai dados do QR Code
-      const parts = decodedText.split('-');
-      if (parts.length < 2) {
-        showMessage('Formato de QR Code inválido!', 'error');
-        restartScanner();
-        return;
-      }
-
-      const [phone, guuid] = parts;
+      const phone = decodedText; // QR Code contém apenas o telefone
       // Validate phone has DDD (2 digits + 8-9 digits)
       if (phone.length < 10 || phone.length > 11) {
         showMessage('Telefone inválido! Deve incluir DDD.', 'error');

@@ -16,14 +16,8 @@ class QRGenerator {
     });
   }
 
-  static validate(qrData) {
-    try {
-      const [phone, guuid, hash] = qrData.split('-');
-      const validationStr = `${phone}-${guuid}-${CONFIG.QR_VALIDATION_KEY}`;
-      const expectedHash = CryptoJS.SHA256(validationStr).toString();
-      return hash === expectedHash;
-    } catch (e) {
-      return false;
-    }
+  static validate(phone) {
+    // Valida apenas se é um telefone válido (com DDD)
+    return phone && phone.length >= 10 && phone.length <= 11;
   }
 }

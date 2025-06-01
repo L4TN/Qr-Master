@@ -50,8 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      const response = await fetch(`${CONFIG.API_BASE_URL}/usuario?telefone=${phone}`);
-      const userData = await response.json();
+      const userData = await ApiService.getUserByPhone(phone);
 
       if (userData.tipo === CONFIG.ROLES.GUEST) {
         localStorage.setItem('guestData', JSON.stringify(userData));

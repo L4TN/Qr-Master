@@ -1,3 +1,5 @@
+import ApiService from './services/api.js';
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Verificação dos dados do convidado
     let guestData;
@@ -100,13 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Requisição real para produção
-            const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.HISTORY}?id=${guestData.id}`);
-            
-            if (!response.ok) {
-                throw new Error(`Erro ${response.status}: ${response.statusText}`);
-            }
-            
-            const data = await response.json();
+            const data = await ApiService.getTransactionHistory(guestData.id);
             updateUI(data.saldo, data.transacoes);
             
         } catch (error) {

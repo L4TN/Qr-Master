@@ -17,7 +17,6 @@ const CONFIG = {
 
   // 2. Configurações de Segurança
   SECURITY: {
-    QR_VALIDATION_KEY: 'QUERMESSE2025_SECURE_KEY',
     TOKEN_EXPIRATION: 3600 // 1 hora em segundos
   },
 
