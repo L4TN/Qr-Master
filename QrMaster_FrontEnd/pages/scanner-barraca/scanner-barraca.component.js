@@ -370,8 +370,8 @@ function showMessage(text, type) {
 // 21. Função de logout
 window.logout = function() {
   if (confirm('Deseja realmente sair?')) {
-    localStorage.removeItem('attendantData');
-    window.location.href = 'index.html';
+    localStorage.clear();
+    window.location.href = '../index.html';
   }
 }
 

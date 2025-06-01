@@ -34,12 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
     console.warn('Modo desenvolvimento ativo - Atendente de entrada simulado');
   }
 
-  // 3. Verificação robusta de acesso
-  // if (!attendant?.cargo || attendant.cargo !== CONFIG.ROLES.ENTRY_ATTENDANT) {
-  //   console.warn('Acesso não autorizado - Redirecionando para login');
-  //   window.location.href = 'index.html';
-  //   return;
-  // }
+  if (!attendant?.cargo || attendant.cargo !== CONFIG.ROLES.ENTRY_ATTENDANT) {
+    console.warn('Acesso não autorizado - Redirecionando para login');
+    const loginUrl = `${window.location.origin}/QrMaster_FrontEnd/pages/login/login.component.html`;
+    window.location.href = loginUrl;
+    return;
+  }
 
   // 4. Inicialização do scanner
   initScanner();

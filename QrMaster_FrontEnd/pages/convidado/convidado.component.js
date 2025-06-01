@@ -184,8 +184,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 12. Função de logout
     function logout() {
         if (confirm('Deseja realmente sair?')) {
-            localStorage.removeItem('guestData');
-            window.location.href = 'index.html';
+            localStorage.clear();
+            window.location.href = '../index.html';
         }
     }
 });
