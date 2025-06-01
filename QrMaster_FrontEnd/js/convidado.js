@@ -102,7 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Requisição real para produção
-            const data = await ApiService.getTransactionHistory(guestData.id);
+            // History is now included in the user response
+            const data = guestData.historico || [];
             updateUI(data.saldo, data.transacoes);
             
         } catch (error) {

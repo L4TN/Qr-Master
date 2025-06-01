@@ -4,65 +4,61 @@ const API_BASE_URL = CONFIG.API.BASE_URL;
 
 class ApiService {
     static async getUserByPhone(phone) {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.USER}?telefone=${phone}`);
+        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.USER}?telefone=${phone}`, {
+            headers: {
+                'x-api-key': CONFIG.API.API_KEY
+            }
+        });
         return this._handleResponse(response);
     }
 
-    static async getGuestByQrCode(qrCodeId) {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.QRCODE}?id=${qrCodeId}`);
-        return this._handleResponse(response);
-    }
-
-    static async creditBalance(qrCodeId, value, attendantId) {
+    static async creditBalance(telefone, valor, atendente_id) {
         const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.CREDIT}`, {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${attendantId}`
+                'x-api-key': CONFIG.API.API_KEY
             },
             body: JSON.stringify({
-                qrcode_id: qrCodeId,
-                valor: value,
-                atendente_id: attendantId
+                telefone,
+                valor,
+                atendente_id
             })
         });
         return this._handleResponse(response);
     }
 
-    static async debitBalance(qrCodeId, value, product, attendantId) {
+    static async debitBalance(telefone, valor, produto, atendente_id) {
         const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.DEBIT}`, {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${attendantId}`
+                'x-api-key': CONFIG.API.API_KEY
             },
             body: JSON.stringify({
-                qrcode_id: qrCodeId,
-                valor: value,
-                produto: product,
-                atendente_id: attendantId
+                telefone,
+                valor,
+                produto,
+                atendente_id
             })
         });
         return this._handleResponse(response);
     }
 
-    static async refundBalance(qrCodeId, attendantId) {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.EXTORNO}`, {
+    static async refundBalance(telefone, valor, atendente_id, motivo = 'Extorno solicitado') {
+        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.REFUND}`, {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${attendantId}`
+                'x-api-key': CONFIG.API.API_KEY
             },
             body: JSON.stringify({
-                qrcode_id: qrCodeId,
-                atendente_id: attendantId
+                telefone,
+                valor,
+                atendente_id,
+                motivo
             })
         });
-        return this._handleResponse(response);
-    }
-
-    static async getTransactionHistory(guestId) {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.HISTORY}?id=${guestId}`);
         return this._handleResponse(response);
     }
 

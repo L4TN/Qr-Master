@@ -3,15 +3,14 @@
 const CONFIG = {
   // 1. Configurações da API
   API: {
-    BASE_URL: 'https://api.quermesse.com/v2',
+    BASE_URL: 'https://zzd8t3bzai.execute-api.us-east-1.amazonaws.com',
     TIMEOUT: 15000, // 15 segundos
+    API_KEY: '123456',
     ENDPOINTS: {
-      USER: '/usuario',           // GET ?telefone=
-      QRCODE: '/qrcode',          // GET ?id=
+      USER: '/consultar',         // GET ?telefone=
       CREDIT: '/creditar',        // POST
       DEBIT: '/debitar',          // POST
-      EXTORNO: '/extornar',       // POST
-      HISTORY: '/historico'       // GET ?id=
+      REFUND: '/estornar'         // POST
     }
   },
 
