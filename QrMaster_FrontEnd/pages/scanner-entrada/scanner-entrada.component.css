@@ -1,4 +1,4 @@
-/* Estilos específicos para scanner-entrada */
+/* scanner-entrada.component.css - Modern Gradient Design */
 * {
   margin: 0;
   padding: 0;
@@ -6,29 +6,39 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
+body {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
     min-height: 100vh;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.05);
 }
 
 .header {
-    background: rgba(255, 255, 255, 0.95);
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
     border-radius: 15px;
     padding: 20px;
     margin-bottom: 20px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .header-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
 }
 
 .header h1 {
@@ -51,7 +61,7 @@
 }
 
 .logout-btn {
-    background: #e53e3e;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: white;
     border: none;
     padding: 8px 16px;
@@ -59,11 +69,12 @@
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
 
 .logout-btn:hover {
-    background: #c53030;
     transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
 }
 
 .scanner-section,
@@ -84,10 +95,6 @@
     text-align: center;
 }
 
-.scanner-container {
-    text-align: center;
-}
-
 .qr-reader {
     max-width: 400px;
     margin: 0 auto 20px;
@@ -101,6 +108,7 @@
     border-radius: 10px;
     padding: 15px;
     margin-top: 15px;
+    text-align: center;
 }
 
 .scanner-status p {
@@ -128,10 +136,6 @@
     padding: 8px 0;
 }
 
-.guest-detail:last-of-type {
-    margin-bottom: 15px;
-}
-
 .guest-detail .label {
     font-weight: 600;
     color: #374151;
@@ -142,44 +146,12 @@
     color: #1f2937;
 }
 
-.guest-detail .balance {
-    color: #10b981;
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-}
-
-.balance.updated {
-    animation: balanceUpdate 1s ease;
-}
-
-@keyframes balanceUpdate {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); color: #059669; }
-    100% { transform: scale(1); }
-}
-
 .credit-form {
     background: rgba(255, 255, 255, 0.9);
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 20px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-}
-
-.credit-form h2 {
-    color: #2d3748;
-    margin-bottom: 20px;
-}
-
-.input-group {
-    margin-bottom: 20px;
-}
-
-.input-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #4a5568;
 }
 
 .input-group input {
@@ -189,12 +161,6 @@
     border-radius: 8px;
     font-size: 1rem;
     transition: all 0.3s ease;
-}
-
-.input-group input:focus {
-    border-color: #6366f1;
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
 
 .btn-primary {
@@ -208,18 +174,12 @@
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
-}
-
-.btn-primary:disabled {
-    background: #9ca3af;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
 }
 
 .btn-danger {
@@ -233,10 +193,6 @@
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-}
-
-.btn-danger:hover:not(:disabled) {
-    transform: translateY(-1px);
     box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
 
@@ -251,45 +207,6 @@
     cursor: pointer;
     transition: all 0.3s ease;
     margin-top: 10px;
-}
-
-.secondary-btn:hover {
-    background: #4f46e5;
-    transform: translateY(-1px);
-}
-
-.feedback-message {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    padding: 15px 20px;
-    border-radius: 10px;
-    color: white;
-    font-weight: 600;
-    font-size: 0.9rem;
-    z-index: 1000;
-    animation: slideIn 0.3s ease;
-    max-width: 300px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-.feedback-message.success {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-}
-
-.feedback-message.error {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-}
-
-@keyframes slideIn {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
 }
 
 .hidden {
@@ -308,22 +225,5 @@
     
     .header h1 {
         font-size: 1.5rem;
-    }
-    
-    .scanner-section,
-    .operation-section {
-        padding: 20px;
-    }
-    
-    .guest-detail {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 5px;
-    }
-    
-    .feedback-message {
-        right: 15px;
-        left: 15px;
-        max-width: none;
     }
 }
