@@ -55,7 +55,4 @@ const CONFIG = {
   }
 };
 
-// Permite acesso via módulos (se necessário)
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = CONFIG;
-}
+export { CONFIG };
