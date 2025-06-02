@@ -1,6 +1,6 @@
-import CONFIG from '../../js/config.js';
-import ApiService from '../../js/services/api.js';
-import SessionService from '../../js/services/session.js';
+import { CONFIG } from '../../js/config.js';
+import { ApiService } from '../../js/services/api.js';
+import { SessionService } from '../../js/services/session.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('DOM carregado, iniciando componente de login...');
@@ -21,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     loginBtn.addEventListener('click', async () => {
-        debugger
         const phone = phoneInput.value.replace(/\D/g, '');
         
         if (!isValidCellPhone(phone)) {

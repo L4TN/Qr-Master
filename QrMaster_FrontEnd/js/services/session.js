@@ -1,25 +1,23 @@
-class SessionService {
-    static setUser(userData) {
+export const SessionService = {
+    setUser(userData) {
         localStorage.setItem('currentUser', JSON.stringify(userData));
-    }
+    },
 
-    static getUser() {
+    getUser() {
         const userData = localStorage.getItem('currentUser');
         return userData ? JSON.parse(userData) : null;
-    }
+    },
 
-    static clear() {
+    clear() {
         localStorage.removeItem('currentUser');
-    }
+    },
 
-    static isLoggedIn() {
+    isLoggedIn() {
         return !!this.getUser();
-    }
+    },
 
-    static getUserRole() {
+    getUserRole() {
         const user = this.getUser();
         return user?.Cargo || user?.cargo; // Compatibility with different formats
     }
-}
-
-export default SessionService;
+};

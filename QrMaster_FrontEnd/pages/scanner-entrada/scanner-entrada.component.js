@@ -1,5 +1,5 @@
-import CONFIG from '../../js/config.js';
-import SessionService from '../../js/services/session.js';
+import { CONFIG } from '../../js/config.js';
+import { SessionService } from '../../js/services/session.js';
 import { v4 as uuidv4 } from 'https://jspm.dev/uuid';
 
 let html5QrCode = null;
@@ -18,9 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   let isDevMode = urlParams.has('dev') && CONFIG.ENVIRONMENT === 'development';
   
-  debugger
-
-  // Remove the problematic debugger and assignment
   if (isDevMode) {
     attendant = {
       Id: 'DEV-ATENDENTE-ENTRADA-123',
@@ -151,10 +148,10 @@ document.addEventListener('DOMContentLoaded', () => {
       displayGuestInfo({ loading: true });
 
       // Simulate API call - replace with actual endpoint
-      const response = await fetch(`${CONFIG.API_BASE_URL}/guests/${phone}`, {
+      const response = await fetch(`${CONFIG.API.BASE_URL}/guests/${phone}`, {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${SessionService.getToken()}`,
+          'x-api-key': CONFIG.API.API_KEY,
           'Content-Type': 'application/json'
         }
       });
@@ -343,10 +340,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function addCredit(phone, amount) {
     // Simulate API call
-    const response = await fetch(`${CONFIG.API_BASE_URL}/guests/${phone}/credit`, {
+    const response = await fetch(`${CONFIG.API.BASE_URL}/guests/${phone}/credit`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${SessionService.getToken()}`,
+        'x-api-key': CONFIG.API.API_KEY,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -364,10 +361,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function refundBalance(phone) {
     // Simulate API call
-    const response = await fetch(`${CONFIG.API_BASE_URL}/guests/${phone}/refund`, {
+    const response = await fetch(`${CONFIG.API.BASE_URL}/guests/${phone}/refund`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${SessionService.getToken()}`,
+        'x-api-key': CONFIG.API.API_KEY,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({

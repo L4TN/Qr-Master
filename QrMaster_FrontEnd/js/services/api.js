@@ -1,4 +1,4 @@
-import CONFIG from '../config.js';
+import { CONFIG } from '../config.js';
 
 class ApiService {
     static async getUserByPhone(phone) {
@@ -69,4 +69,4 @@ class ApiService {
     }
 }
 
-export default ApiService;
+export { ApiService };
