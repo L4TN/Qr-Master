@@ -260,10 +260,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Check Tipo_Qrcode and Tipo properties for routing
         if (userData.Tipo_Qrcode === 'dinamico' && userData.tipo === CONFIG.ROLES.GUEST) {
             window.location.href = '../convidado/convidado.component.html';
-        } else if (userData.Tipo === CONFIG.ROLES.ENTRY_ATTENDANT) {
-            window.location.href = '../scanner-entrada/scanner-entrada.component.html';
-        } else if (userData.Tipo === CONFIG.ROLES.BOOTH_ATTENDANT) {
-            window.location.href = '../scanner-barraca/scanner-barraca.component.html';
+        } else if (userData.cargo === CONFIG.ROLES.ENTRY_ATTENDANT) {
+            window.location.href = '../scanner/scanner.component.html';
+        } else if (userData.cargo === CONFIG.ROLES.BOOTH_ATTENDANT) {
+            window.location.href = '../scanner/scanner.component.html';
         } else {
             showError('Função de usuário não reconhecida');
         }
