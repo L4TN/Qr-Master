@@ -18,7 +18,7 @@ class SessionService {
 
     static getUserRole() {
         const user = this.getUser();
-        return user?.Cargo || user?.cargo; // Compatibilidade com diferentes formatos
+        return user?.Cargo || user?.cargo; // Compatibility with different formats
     }
 }
 

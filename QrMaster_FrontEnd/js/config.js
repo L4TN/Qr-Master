@@ -1,10 +1,8 @@
-// config.js - Versão Completa
-
 const CONFIG = {
-  // 1. Configurações da API
+  // 1. API Configuration
   API: {
     BASE_URL: 'https://zzd8t3bzai.execute-api.us-east-1.amazonaws.com',
-    TIMEOUT: 15000, // 15 segundos
+    TIMEOUT: 15000, // 15 seconds
     API_KEY: '123456',
     ENDPOINTS: {
       USER: '/consultar',         // GET ?telefone=
@@ -14,30 +12,30 @@ const CONFIG = {
     }
   },
 
-  // 2. Configurações de Segurança
+  // 2. Security Configuration
   SECURITY: {
-    TOKEN_EXPIRATION: 3600 // 1 hora em segundos
+    TOKEN_EXPIRATION: 3600 // 1 hour in seconds
   },
 
-  // 3. Definição de Roles (Papéis)
+  // 3. Role Definitions
   ROLES: {
     GUEST: 'CONVIDADO',
     ENTRY_ATTENDANT: 'ATENDENTE_ENTRADA',
     BOOTH_ATTENDANT: 'ATENDENTE_BARRACA'
   },
 
-  // 4. Tipos de QR Code
+  // 4. QR Code Types
   QR_TYPES: {
     DYNAMIC: 'dinamico',
     PRE_PRINTED: 'pre_impresso'
   },
 
-  // 5. Configuração de Ambiente
-  ENVIRONMENT: 'development', // 'development' ou 'production'
+  // 5. Environment Configuration
+  ENVIRONMENT: 'development', // 'development' or 'production'
   
-  // 6. Configurações para Desenvolvimento
+  // 6. Development Settings
   DEV: {
-    BYPASS_PHONE: '11999999999', // Now with DDD
+    BYPASS_PHONE: '11999999999', // Now with area code
     GUEST_DATA: {
       CREDIT: 100.00,
       PRODUCTS: [
@@ -48,11 +46,11 @@ const CONFIG = {
     }
   },
 
-  // 7. Configurações de UI
+  // 7. UI Configuration
   UI: {
     QR_CODE_SIZE: 200, // px
-    AUTO_REFRESH_INTERVAL: 30000 // 30 segundos
+    AUTO_REFRESH_INTERVAL: 30000 // 30 seconds
   }
 };
 
-export { CONFIG };
+export default CONFIG;

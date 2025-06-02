@@ -1,11 +1,8 @@
-// API Service Layer - Centralizes all API calls
-import { CONFIG } from '../config.js';
-
-const API_BASE_URL = CONFIG.API.BASE_URL;
+import CONFIG from '../config.js';
 
 class ApiService {
     static async getUserByPhone(phone) {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.USER}?telefone=${phone}`, {
+        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.USER}?telefone=${phone}`, {
             headers: {
                 'x-api-key': CONFIG.API.API_KEY
             }
@@ -14,7 +11,7 @@ class ApiService {
     }
     
     static async creditBalance(telefone, valor, atendente_id) {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.CREDIT}`, {
+        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.CREDIT}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -30,7 +27,7 @@ class ApiService {
     }
     
     static async debitBalance(telefone, valor, produto, atendente_id) {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.DEBIT}`, {
+        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.DEBIT}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -47,7 +44,7 @@ class ApiService {
     }
     
     static async refundBalance(telefone, valor, atendente_id, motivo = 'Extorno solicitado') {
-        const response = await fetch(`${API_BASE_URL}${CONFIG.API.ENDPOINTS.REFUND}`, {
+        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.REFUND}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -73,4 +70,3 @@ class ApiService {
 }
 
 export default ApiService;
-window.ApiService = ApiService;
