@@ -4,16 +4,11 @@ let qrScanner;
 
 // Verificação segura do acesso
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Tratamento seguro dos dados do atendente
-  let attendant;
-  try {
-    const attendantData = localStorage.getItem('attendantData');
-    if (attendantData) {
-      attendant = JSON.parse(attendantData);
-    }
-  } catch (e) {
-    console.error('Erro ao ler dados do atendente:', e);
-    attendant = null;
+  // 1. Verificação de autenticação
+  const attendant = SessionService.getUser();
+  if (!attendant || SessionService.getUserRole() !== CONFIG.ROLES.ENTRY_ATTENDANT) {
+      window.location.href = '../login/login.component.html';
+      return;
   }
 
   // 2. Bypass para desenvolvimento (seguro)

@@ -2,15 +2,10 @@ import ApiService from './services/api.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Verificação dos dados do convidado
-    let guestData;
-    try {
-        const storedData = localStorage.getItem('guestData');
-        if (storedData) {
-            guestData = JSON.parse(storedData);
-        }
-    } catch (e) {
-        console.error('Erro ao ler dados do convidado:', e);
-        guestData = null;
+    const guestData = SessionService.getUser();
+    if (!guestData || SessionService.getUserRole() !== CONFIG.ROLES.GUEST) {
+        window.location.href = '../login/login.component.html';
+        return;
     }
 
     // 2. Verificação de acesso (comentada para desenvolvimento)

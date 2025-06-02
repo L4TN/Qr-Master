@@ -4,16 +4,11 @@ let html5QrCode;
 let currentGuestId = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Verificação dos dados do atendente
-  let attendant;
-  try {
-    const attendantData = localStorage.getItem('attendantData');
-    if (attendantData) {
-      attendant = JSON.parse(attendantData);
-    }
-  } catch (e) {
-    console.error('Erro ao ler dados do atendente:', e);
-    attendant = null;
+  // 1. Verificação de autenticação
+  const attendant = SessionService.getUser();
+  if (!attendant || SessionService.getUserRole() !== CONFIG.ROLES.BOOTH_ATTENDANT) {
+      window.location.href = '../login/login.component.html';
+      return;
   }
 
   // 2. Modo de desenvolvimento
@@ -370,8 +365,8 @@ function showMessage(text, type) {
 // 21. Função de logout
 window.logout = function() {
   if (confirm('Deseja realmente sair?')) {
-    localStorage.clear();
-    window.location.href = '../index.html';
+    SessionService.clear();
+    window.location.href = '../login/login.component.html';
   }
 }
 

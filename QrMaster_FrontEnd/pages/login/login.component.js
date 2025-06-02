@@ -278,7 +278,17 @@ document.addEventListener('DOMContentLoaded', () => {
             await new Promise(resolve => setTimeout(resolve, 2000));
             
             const userData = await ApiService.getUserByPhone(cleanPhone);
-            localStorage.setItem('userData', JSON.stringify(userData));
+            SessionService.setUser(userData);
+            
+            // Redireciona baseado no cargo do usuário
+            const role = userData.Cargo || userData.cargo;
+            if (role === CONFIG.ROLES.GUEST) {
+                window.location.href = '../convidado/convidado.component.html';
+            } else if (role === CONFIG.ROLES.ENTRY_ATTENDANT) {
+                window.location.href = '../scanner-entrada/scanner-entrada.component.html';
+            } else if (role === CONFIG.ROLES.BOOTH_ATTENDANT) {
+                window.location.href = '../scanner-barraca/scanner-barraca.component.html';
+            }
             
             console.log("Usuário encontrado:", userData);
             
