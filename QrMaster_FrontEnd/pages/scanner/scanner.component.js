@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4. Display attendant info - using 'telefone' as identifier since there's no nome field
   const attendantNameEl = document.getElementById('attendant-name');
   if (attendantNameEl) {
-    attendantNameEl.textContent = attendant.telefone || 'Atendente';
+    attendantNameEl.textContent = attendant.nome + " - " + attendant.cargo + " - " + attendant.atendente_id;
   }
 
   // 5. Scanner initialization

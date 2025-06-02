@@ -3,6 +3,10 @@ import { ApiService } from '../../js/services/api.js';
 import { SessionService } from '../../js/services/session.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Clean localStorage userData
+    localStorage.removeItem('currentUser');
+    SessionService.clear(); // Additional method to ensure complete session clearing
+
     console.log('DOM carregado, iniciando componente de login...');
     const qrScannerBtn = document.getElementById('qr-scanner-btn');
     const phoneInput = document.getElementById('phone-input');
@@ -20,6 +24,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     qrScannerBtn.addEventListener('click', () => {
+        // Set user data with specified properties
+        const userData = {
+            Tipo_Qrcode: "",
+            exista: "nao",
+            historico: [],
+            saldo: 0,
+            telefone: "",
+            tipo: "NAO-IDENTIFICADO"
+        };
+        
+        SessionService.setUser(userData);
         window.location.href = '../scanner/scanner.component.html';
     });
 
