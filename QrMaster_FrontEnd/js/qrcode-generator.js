@@ -28,8 +28,9 @@ export class QRGenerator {
     // Select the img tag and set specific size
     const qrImage = this.element.querySelector('img');
     if (qrImage) {
-      qrImage.style.width = `${this.size}px`;
-      qrImage.style.height = `${this.size}px`;
+      qrImage.style.width = '100%';
+      qrImage.style.height = 'auto';
+      qrImage.style.maxWidth = '300px';
     }
   }
 
