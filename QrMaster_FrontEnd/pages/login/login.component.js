@@ -4,7 +4,7 @@ import { SessionService } from '../../js/services/session.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('DOM carregado, iniciando componente de login...');
-    
+    const qrScannerBtn = document.getElementById('qr-scanner-btn');
     const phoneInput = document.getElementById('phone-input');
     const loginBtn = document.getElementById('login-btn');
     const errorMsg = document.getElementById('error-message');
@@ -17,6 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Aplica máscara usando jQuery Mask Plugin - específica para celular
     $('#phone-input').mask('(00) 90000-0000', {
         placeholder: '(11) 99999-9999'
+    });
+
+    qrScannerBtn.addEventListener('click', () => {
+        window.location.href = '../scanner/scanner.component.html';
     });
 
     function showError(message) {

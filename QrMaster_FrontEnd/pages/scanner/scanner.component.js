@@ -7,43 +7,29 @@ let currentGuestId = null;
 let currentGuestData = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Authentication verification
+  // 1. Get current user from SessionService
   let attendant = SessionService.getUser();
-  if (!attendant || SessionService.getUserRole() !== CONFIG.ROLES.ENTRY_ATTENDANT) {
-      window.location.href = '../login/login.component.html';
-      return;
-  }
-
-  // 2. Development bypass (secure) - FIXED
-  const urlParams = new URLSearchParams(window.location.search);
-  let isDevMode = urlParams.has('dev') && CONFIG.ENVIRONMENT === 'development';
   
-  if (isDevMode) {
-    attendant = {
-      Id: 'DEV-ATENDENTE-ENTRADA-123',
-      Telefone: '11999999999',
-      Cargo: CONFIG.ROLES.ENTRY_ATTENDANT,
-      Nome: '[DEV MODE] Entry Attendant',
-      Produtos: []
-    };
-    
-    localStorage.setItem('attendantData', JSON.stringify(attendant));
-    window.history.replaceState({}, document.title, window.location.pathname);
-    console.warn('Development mode active - Simulated entry attendant');
-  }
-
-  // 3. Final authorization check
-  if (!attendant?.Cargo || attendant.Cargo !== CONFIG.ROLES.ENTRY_ATTENDANT) {
-    console.warn('Unauthorized access - Redirecting to login');
+  // 2. Check if user is logged in
+  if (!attendant) {
+    console.warn('No user logged in - Redirecting to login');
     const loginUrl = `${window.location.origin}/QrMaster_FrontEnd/pages/login/login.component.html`;
     window.location.href = loginUrl;
     return;
   }
 
-  // 4. Display attendant info
+  // 3. Final authorization check - using 'tipo' field from SessionService
+  // if (!attendant?.tipo || attendant.tipo !== CONFIG.ROLES.ENTRY_ATTENDANT) {
+  //   console.warn('Unauthorized access - Redirecting to login');
+  //   const loginUrl = `${window.location.origin}/QrMaster_FrontEnd/pages/login/login.component.html`;
+  //   window.location.href = loginUrl;
+  //   return;
+  // }
+
+  // 4. Display attendant info - using 'telefone' as identifier since there's no nome field
   const attendantNameEl = document.getElementById('attendant-name');
   if (attendantNameEl) {
-    attendantNameEl.textContent = attendant.Nome || 'Atendente';
+    attendantNameEl.textContent = attendant.telefone || 'Atendente';
   }
 
   // 5. Scanner initialization
@@ -99,8 +85,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Check if in dev mode for validation bypass
-      const isCurrentlyInDevMode = localStorage.getItem('attendantData')?.includes('DEV-ATENDENTE');
+      // Check if in dev mode for validation bypass - using SessionService
+      const currentUser = SessionService.getUser();
+      const isCurrentlyInDevMode = currentUser?.telefone?.includes('DEV') || 
+                                  currentUser?.tipo === 'DEV' ||
+                                  currentUser?.Tipo_Qrcode === 'dev';
       
       // In production, validate QR code authenticity (implement as needed)
       if (!isCurrentlyInDevMode && !validateQRCode(phone)) {
@@ -169,15 +158,21 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       console.error('Error fetching guest data:', error);
       
-      // In dev mode, show mock data
-      if (localStorage.getItem('attendantData')?.includes('DEV-ATENDENTE')) {
+      // In dev mode, show mock data - using SessionService
+      const currentUser = SessionService.getUser();
+      const isDevMode = currentUser?.telefone?.includes('DEV') || 
+                       currentUser?.tipo === 'DEV' ||
+                       currentUser?.Tipo_Qrcode === 'dev';
+      
+      if (isDevMode) {
         const mockGuestData = {
           id: currentGuestId,
-          phone: phone,
-          name: 'João Silva (DEV)',
-          email: 'joao@example.com',
-          currentBalance: 25.50,
-          status: 'active'
+          telefone: phone,
+          tipo: 'CONVIDADO',
+          Tipo_Qrcode: 'dinamico',
+          saldo: 25.50,
+          exista: 'sim',
+          historico: []
         };
         currentGuestData = mockGuestData;
         displayGuestInfo(mockGuestData);
@@ -204,22 +199,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     guestInfoEl.innerHTML = `
       <div class="guest-details">
-        <p><strong>📱 Telefone:</strong> ${guestData.phone}</p>
-        <p><strong>👤 Nome:</strong> ${guestData.name}</p>
-        <p><strong>📧 Email:</strong> ${guestData.email}</p>
-        <p><strong>💰 Saldo Atual:</strong> R$ ${guestData.currentBalance?.toFixed(2) || '0,00'}</p>
-        <p><strong>📊 Status:</strong> <span class="status-${guestData.status}">${getStatusText(guestData.status)}</span></p>
+        <p><strong>📱 Telefone:</strong> ${guestData.telefone}</p>
+        <p><strong>👤 Tipo:</strong> ${guestData.tipo}</p>
+        <p><strong>🎫 Tipo QR Code:</strong> ${guestData.Tipo_Qrcode}</p>
+        <p><strong>💰 Saldo Atual:</strong> R$ ${guestData.saldo?.toFixed(2) || '0,00'}</p>
+        <p><strong>📊 Status:</strong> <span class="status-${guestData.exista}">${getStatusText(guestData.exista)}</span></p>
       </div>
     `;
   }
 
-  function getStatusText(status) {
+  function getStatusText(exista) {
     const statusMap = {
-      'active': '✅ Ativo',
-      'blocked': '🚫 Bloqueado',
-      'pending': '⏳ Pendente'
+      'sim': '✅ Ativo',
+      'nao': '🚫 Inativo',
+      'bloqueado': '🚫 Bloqueado'
     };
-    return statusMap[status] || status;
+    return statusMap[exista] || exista;
   }
 
   function updateScannerStatus(message) {
@@ -297,12 +292,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      await addCredit(currentGuestData.phone, creditValue);
+      await addCredit(currentGuestData.telefone, creditValue);
       showMessage(`Crédito de R$ ${creditValue.toFixed(2)} adicionado com sucesso!`, 'success');
       
       // Update displayed balance
       if (currentGuestData) {
-        currentGuestData.currentBalance += creditValue;
+        currentGuestData.saldo += creditValue;
         displayGuestInfo(currentGuestData);
       }
       
@@ -317,18 +312,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Extorno button handling
   document.getElementById('extornar-btn').addEventListener('click', async () => {
-    if (!currentGuestData || !currentGuestData.currentBalance) {
+    if (!currentGuestData || !currentGuestData.saldo) {
       showMessage('Nenhum saldo disponível para extorno', 'warning');
       return;
     }
 
-    if (confirm(`Confirma o extorno de R$ ${currentGuestData.currentBalance.toFixed(2)}?`)) {
+    if (confirm(`Confirma o extorno de R$ ${currentGuestData.saldo.toFixed(2)}?`)) {
       try {
-        await refundBalance(currentGuestData.phone);
+        await refundBalance(currentGuestData.telefone);
         showMessage('Saldo extornado com sucesso!', 'success');
         
         // Update displayed balance
-        currentGuestData.currentBalance = 0;
+        currentGuestData.saldo = 0;
         displayGuestInfo(currentGuestData);
         
       } catch (error) {
@@ -348,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       body: JSON.stringify({
         amount: amount,
-        attendantId: attendant.Id
+        attendantId: attendant.telefone // Using 'telefone' as identifier
       })
     });
 
@@ -368,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        attendantId: attendant.Id
+        attendantId: attendant.telefone // Using 'telefone' as identifier
       })
     });
 

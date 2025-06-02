@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scanner - QR Master</title>
+    <title>Scanner QR Code - QR Master</title>
     
     <!-- CSS -->
     <link rel="stylesheet" href="scanner.component.css">
@@ -28,7 +28,9 @@
         <section id="scanner-section" class="scanner-section">
             <div class="scanner-container">
                 <h2>📱 Escaneie o QR Code</h2>
-                <div id="qr-reader" class="qr-reader"></div>
+                <div id="qr-reader" class="qr-reader" style="position: relative; width: 100%; max-width: 500px; margin: 0 auto;">
+                    <!-- Increased size and centered -->
+                </div>
                 <div id="scanner-status" class="scanner-status">
                     <p>🎯 Posicione o QR Code na área de leitura</p>
                 </div>
@@ -45,19 +47,8 @@
                 </div>
             </div>
 
-            <!-- Formulário de Crédito -->
-            <form id="credit-form" class="credit-form">
-                <h2>💵 Adicionar Crédito</h2>
-                <div class="input-group">
-                    <label for="credit-value">Valor:</label>
-                    <input type="number" id="credit-value" min="1" step="0.01" placeholder="R$ 0,00" required>
-                </div>
-                <button type="submit" class="btn-primary">Adicionar Crédito</button>
-            </form>
-
             <!-- Botão de Extorno -->
             <div class="extorno-section">
-                <button id="extornar-btn" class="btn-danger">Extornar Saldo</button>
                 <button id="new-scan-btn" class="secondary-btn" onclick="resetScanner()">
                     🔄 Novo Convidado
                 </button>
