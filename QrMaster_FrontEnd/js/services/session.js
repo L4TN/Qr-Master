@@ -17,7 +17,9 @@ export const SessionService = {
     },
 
     getUserRole() {
+        debugger;
+
         const user = this.getUser();
-        return user?.Cargo || user?.cargo; // Compatibility with different formats
+        return user?.tipo || user?.tipo; // Compatibility with different formats
     }
 };

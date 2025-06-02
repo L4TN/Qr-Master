@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scanner Entrada - QR Master</title>
+    <title>Scanner - QR Master</title>
     
     <!-- CSS -->
     <link rel="stylesheet" href="scanner-entrada.component.css">
     
-    <!-- Biblioteca HTML5 QR Code -->
+    <!-- Biblioteca HTML5 QR Code - versão mais recente -->
     <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
 <body>
@@ -16,7 +16,7 @@
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                <h1>🚪 Scanner Entrada</h1>
+                <h1>🚪 Scanner QR Code</h1>
                 <div class="attendant-info">
                     <span id="attendant-name">Carregando...</span>
                     <button id="logout-btn" class="logout-btn" onclick="logout()">Sair</button>
@@ -27,7 +27,7 @@
         <!-- Seção do Scanner -->
         <section id="scanner-section" class="scanner-section">
             <div class="scanner-container">
-                <h2>📱 Escaneie o QR Code do Convidado</h2>
+                <h2>📱 Escaneie o QR Code</h2>
                 <div id="qr-reader" class="qr-reader"></div>
                 <div id="scanner-status" class="scanner-status">
                     <p>🎯 Posicione o QR Code na área de leitura</p>
@@ -66,7 +66,6 @@
     </div>
 
     <!-- Scripts -->
-    <script src="../../js/qrcode-generator.js"></script>
     <script type="module" src="scanner-entrada.component.js"></script>
 </body>
 </html>

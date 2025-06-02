@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 class ApiService {
     static async getUserByPhone(phone) {
         const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.USER}?telefone=${phone}`, {
+            method: 'GET', // Explicitly set method
             headers: {
                 'x-api-key': CONFIG.API.API_KEY
             }
@@ -15,7 +16,11 @@ class ApiService {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'x-api-key': CONFIG.API.API_KEY
+                'x-api-key': CONFIG.API.API_KEY,
+                'Origin': window.location.origin,
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type, x-api-key'
             },
             body: JSON.stringify({
                 telefone,
@@ -31,7 +36,11 @@ class ApiService {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'x-api-key': CONFIG.API.API_KEY
+                'x-api-key': CONFIG.API.API_KEY,
+                'Origin': window.location.origin,
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type, x-api-key'
             },
             body: JSON.stringify({
                 telefone,
@@ -48,7 +57,11 @@ class ApiService {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'x-api-key': CONFIG.API.API_KEY
+                'x-api-key': CONFIG.API.API_KEY,
+                'Origin': window.location.origin,
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type, x-api-key'
             },
             body: JSON.stringify({
                 telefone,

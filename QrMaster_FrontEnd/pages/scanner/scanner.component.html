@@ -8,7 +8,7 @@
     <!-- CSS -->
     <link rel="stylesheet" href="scanner.component.css">
     
-    <!-- Biblioteca HTML5 QR Code -->
+    <!-- Biblioteca HTML5 QR Code - versão mais recente -->
     <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
 <body>
@@ -18,7 +18,7 @@
             <div class="header-content">
                 <h1>🚪 Scanner QR Code</h1>
                 <div class="attendant-info">
-                    <span id="attendant-name">Carregando...</span>
+                    <span id="attendant-name">Atendente de Entrada (Dev)</span>
                     <button id="logout-btn" class="logout-btn" onclick="logout()">Sair</button>
                 </div>
             </div>
@@ -46,7 +46,7 @@
             </div>
 
             <!-- Formulário de Crédito -->
-            <form id="credit-form" class="credit-form hidden">
+            <form id="credit-form" class="credit-form">
                 <h2>💵 Adicionar Crédito</h2>
                 <div class="input-group">
                     <label for="credit-value">Valor:</label>
@@ -56,25 +56,16 @@
             </form>
 
             <!-- Botão de Extorno -->
-            <div class="extorno-section hidden">
+            <div class="extorno-section">
                 <button id="extornar-btn" class="btn-danger">Extornar Saldo</button>
                 <button id="new-scan-btn" class="secondary-btn" onclick="resetScanner()">
                     🔄 Novo Convidado
                 </button>
             </div>
-
-            <!-- Produtos Disponíveis (para barraca) -->
-            <div id="products-section" class="products-section hidden">
-                <h2>🛒 Produtos Disponíveis</h2>
-                <div id="products-container" class="products-container">
-                    <!-- Produtos serão carregados aqui -->
-                </div>
-            </div>
         </section>
     </div>
 
     <!-- Scripts -->
-    <script src="../../js/qrcode-generator.js"></script>
     <script type="module" src="scanner.component.js"></script>
 </body>
 </html>

@@ -1,20 +1,20 @@
-function formatPhone(phone) {
+export function formatPhone(phone) {
   return phone.replace(/\D/g, '');
 }
 
-function isValidPhone(phone) {
+export function isValidPhone(phone) {
   const cleaned = formatPhone(phone);
   return cleaned.length === 11 && cleaned[2] === '9';
 }
 
-function formatCurrency(value) {
+export function formatCurrency(value) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL'
   }).format(value);
 }
 
-function formatDate(timestamp) {
+export function formatDate(timestamp) {
   const date = new Date(timestamp);
   return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR');
 }

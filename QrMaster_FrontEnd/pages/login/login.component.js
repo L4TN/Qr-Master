@@ -229,6 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const userData = await ApiService.getUserByPhone(phone);
             
             if (userData) {
+                debugger
                 SessionService.setUser(userData);
                 redirectBasedOnRole(userData);
             } else {
@@ -252,18 +253,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function redirectBasedOnRole(userData) {
-        switch(userData.Cargo) {
-            case CONFIG.ROLES.GUEST:
-                window.location.href = '../convidado/convidado.component.html';
-                break;
-            case CONFIG.ROLES.ENTRY_ATTENDANT:
-                window.location.href = '../scanner-entrada/scanner-entrada.component.html';
-                break;
-            case CONFIG.ROLES.BOOTH_ATTENDANT:
-                window.location.href = '../scanner-barraca/scanner-barraca.component.html';
-                break;
-            default:
-                showError('Função de usuário não reconhecida');
+        // Check Tipo_Qrcode and Tipo properties for routing
+        if (userData.Tipo_Qrcode === 'dinamico' && userData.tipo === CONFIG.ROLES.GUEST) {
+            window.location.href = '../convidado/convidado.component.html';
+        } else if (userData.Tipo === CONFIG.ROLES.ENTRY_ATTENDANT) {
+            window.location.href = '../scanner-entrada/scanner-entrada.component.html';
+        } else if (userData.Tipo === CONFIG.ROLES.BOOTH_ATTENDANT) {
+            window.location.href = '../scanner-barraca/scanner-barraca.component.html';
+        } else {
+            showError('Função de usuário não reconhecida');
         }
     }
 });
