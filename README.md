@@ -718,13 +718,3 @@ graph TD
 - Operações de débito
 - Seleção de produtos
 
----
-## 🎯 **Resumo das Principais Mudanças**
-
-✅ **Chave primária:** `{telefone_sem_ddd}-{GUUID}` em vez de CPF  
-✅ **Sistema de hash:** Validação de autenticidade dos QR Codes  
-✅ **Telefone como identificador:** Login por telefone para recuperar QR Code  
-✅ **Suporte duplo:** QR Codes pré-impressos e dinâmicos  
-✅ **Histórico completo:** Rastreamento de todas as transações  
-✅ **Segurança aprimorada:** Hash de validação impede fraudes  
-✅ **Extorno de créditos:** Opção para zerar saldo quando necessário
