@@ -222,11 +222,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="input-group">
                         <label for="refund-reason">Motivo do Extorno</label>
                         <select id="refund-reason" class="refund-reason-select">
-                            <option value="Produto não entregue">Produto não entregue</option>
-                            <option value="Produto com defeito">Produto com defeito</option>
-                            <option value="Cancelamento do pedido">Cancelamento do pedido</option>
-                            <option value="Erro no valor cobrado">Erro no valor cobrado</option>
-                            <option value="Solicitação do cliente">Solicitação do cliente</option>
+                            <option value="Comida fria ou estragada">Comida fria ou estragada</option>
+                            <option value="Produto não disponível">Produto não disponível</option>
+                            <option value="Erro no pedido">Erro no pedido</option>
+                            <option value="Brincadeira não funcionou">Brincadeira não funcionou</option>
+                            <option value="Fila muito longa">Fila muito longa</option>
+                            <option value="Cobrança duplicada">Cobrança duplicada</option>
+                            <option value="Desistência da compra">Desistência da compra</option>
                             <option value="Outros">Outros</option>
                         </select>
                     </div>
