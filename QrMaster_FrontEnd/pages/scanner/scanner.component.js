@@ -266,9 +266,18 @@ class ScannerComponent {
         document.getElementById('operation-section').classList.add('hidden');
         
         if (this.state.html5QrCode) {
-            this.state.html5QrCode.stop()
-                .then(() => this.initScanner())
-                .catch(console.error);
+            // Check if scanner is running before trying to stop it
+            if (this.state.html5QrCode.getState() === Html5QrcodeScannerState.SCANNING) {
+                this.state.html5QrCode.stop()
+                    .then(() => this.initScanner())
+                    .catch(console.error);
+            } else {
+                // Scanner is not running, just initialize it
+                this.initScanner();
+            }
+        } else {
+            // No scanner instance, create new one
+            this.initScanner();
         }
     }
 
@@ -319,7 +328,7 @@ class ScannerComponent {
         });
     }
 
-        resetScanner() {
+    resetScanner() {
         // Reset state variables
         this.state.currentGuestId = null;
         this.state.currentGuestData = null;
@@ -334,11 +343,30 @@ class ScannerComponent {
             guestInfoEl.innerHTML = '';
         }
 
-        // Restart the scanner
+        // Restart the scanner with proper state checking
         if (this.state.html5QrCode) {
-            this.state.html5QrCode.stop()
-                .then(() => this.initScanner())
-                .catch(console.error);
+            try {
+                // Check if scanner is running before trying to stop it
+                if (this.state.html5QrCode.getState() === Html5QrcodeScannerState.SCANNING) {
+                    this.state.html5QrCode.stop()
+                        .then(() => this.initScanner())
+                        .catch(error => {
+                            console.error('Error stopping scanner:', error);
+                            this.initScanner();
+                        });
+                } else {
+                    // Scanner is not running, just initialize it
+                    this.initScanner();
+                }
+            } catch (error) {
+                console.error('Error checking scanner state:', error);
+                // If we can't check state, try to initialize a new scanner
+                this.state.html5QrCode = null;
+                this.initScanner();
+            }
+        } else {
+            // No scanner instance, create new one
+            this.initScanner();
         }
     }
 
