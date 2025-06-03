@@ -33,7 +33,8 @@ class ScannerComponent {
     updateAttendantInfo() {
         const attendantNameEl = document.getElementById('attendant-name');
         if (attendantNameEl) {
-            attendantNameEl.textContent = `${this.state.attendant.nome} - ${this.state.attendant.cargo}`;
+            debugger
+            attendantNameEl.textContent = `${this.state.attendant.nome} - ${this.state.attendant.cargo} - ${this.state.attendant.atendente_id}`;
         }
     }
 
@@ -300,6 +301,39 @@ class ScannerComponent {
                 this.hideLoadingState();
             }
         });
+    }
+
+        resetScanner() {
+        // Reset state variables
+        this.state.currentGuestId = null;
+        this.state.currentGuestData = null;
+
+        // Show scanner section and hide operation section
+        document.getElementById('scanner-section').classList.remove('hidden');
+        document.getElementById('operation-section').classList.add('hidden');
+
+        // Clear guest info
+        const guestInfoEl = document.getElementById('guest-info');
+        if (guestInfoEl) {
+            guestInfoEl.innerHTML = '';
+        }
+
+        // Restart the scanner
+        if (this.state.html5QrCode) {
+            this.state.html5QrCode.stop()
+                .then(() => this.initScanner())
+                .catch(console.error);
+        }
+    }
+
+    setupEventListeners() {
+        const newScanBtn = document.getElementById('new-scan-btn');
+        if (newScanBtn) {
+            newScanBtn.addEventListener('click', () => this.resetScanner());
+        }
+
+        // Add global window method for HTML onclick
+        window.resetScanner = () => this.resetScanner();
     }
 
     async handleDebitBalance() {

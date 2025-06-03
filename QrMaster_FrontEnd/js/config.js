@@ -1,7 +1,7 @@
 const CONFIG = {
   // 1. API Configuration
   API: {
-    BASE_URL: ' https://zzd8t3bzai.execute-api.us-east-1.amazonaws.com',
+    BASE_URL: 'https://zzd8t3bzai.execute-api.us-east-1.amazonaws.com',
     TIMEOUT: 15000, // 15 seconds
     API_KEY: '123456',
     ENDPOINTS: {

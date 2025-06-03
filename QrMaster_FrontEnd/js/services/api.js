@@ -15,12 +15,7 @@ class ApiService {
         const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.CREDIT}`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': CONFIG.API.API_KEY,
-                'Origin': window.location.origin,
-                'Access-Control-Allow-Origin': '*',
-                'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-                'Access-Control-Allow-Headers': 'Content-Type, x-api-key'
+                'x-api-key': CONFIG.API.API_KEY
             },
             body: JSON.stringify({
                 telefone,
@@ -35,12 +30,7 @@ class ApiService {
         const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.DEBIT}`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': CONFIG.API.API_KEY,
-                'Origin': window.location.origin,
-                'Access-Control-Allow-Origin': '*',
-                'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-                'Access-Control-Allow-Headers': 'Content-Type, x-api-key'
+                'x-api-key': CONFIG.API.API_KEY
             },
             body: JSON.stringify({
                 telefone,
@@ -56,12 +46,7 @@ class ApiService {
         const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.REFUND}`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': CONFIG.API.API_KEY,
-                'Origin': window.location.origin,
-                'Access-Control-Allow-Origin': '*',
-                'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-                'Access-Control-Allow-Headers': 'Content-Type, x-api-key'
+                'x-api-key': CONFIG.API.API_KEY
             },
             body: JSON.stringify({
                 telefone,
