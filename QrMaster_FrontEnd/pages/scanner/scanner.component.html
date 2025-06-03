@@ -5,97 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scanner QR Code - QR Master</title>
     
-    <!-- CSS -->
     <link rel="stylesheet" href="scanner.component.css">
-    
-    <!-- Biblioteca HTML5 QR Code - versão mais recente -->
     <script src="https://unpkg.com/html5-qrcode"></script>
-    
-    <!-- Inline Modal Styles -->
-    <style>
-        .modal {
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-content {
-            background-color: #fefefe;
-            padding: 20px;
-            border-radius: 10px;
-            width: 300px;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .modal-buttons {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-        }
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        .btn-danger {
-            background-color: #dc3545;
-            color: white;
-        }
-        .btn-secondary {
-            background-color: #6c757d;
-            color: white;
-        }
-        .btn:hover {
-            opacity: 0.9;
-        }
-    </style>
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
         <header class="header">
             <div class="header-content">
                 <h1>🚪 Scanner QR Code</h1>
                 <div class="attendant-info">
-                    <span id="attendant-name">Atendente de Entrada (Dev)</span>
+                    <span id="attendant-name">Atendente de Entrada</span>
                     <button id="logout-btn" class="logout-btn" onclick="logout()">Sair</button>
                 </div>
             </div>
         </header>
 
-        <!-- Seção do Scanner -->
         <section id="scanner-section" class="scanner-section">
             <div class="scanner-container">
                 <h2>📱 Escaneie o QR Code</h2>
-                <div id="qr-reader" class="qr-reader" style="position: relative; width: 100%; max-width: 500px; margin: 0 auto;">
-                    <!-- Increased size and centered -->
-                </div>
+                <div id="qr-reader" class="qr-reader"></div>
                 <div id="scanner-status" class="scanner-status">
                     <p>🎯 Posicione o QR Code na área de leitura</p>
                 </div>
             </div>
         </section>
 
-        <!-- Seção de Operações -->
         <section id="operation-section" class="operation-section hidden">
-            <!-- Informações do Convidado -->
             <div class="guest-section">
                 <h2>👤 Convidado Identificado</h2>
-                <div id="guest-info" class="guest-info">
-                    <!-- Dados do convidado serão inseridos aqui -->
-                </div>
+                <div id="guest-info" class="guest-info"></div>
             </div>
 
-            <!-- Botão de Extorno -->
             <div class="extorno-section">
                 <button id="new-scan-btn" class="secondary-btn" onclick="resetScanner()">
                     🔄 Novo Convidado
@@ -104,55 +44,7 @@
         </section>
     </div>
 
-    <!-- Scripts -->
     <script type="module" src="scanner.component.js"></script>
-    <script>
-        function createLogoutModal() {
-            const modalHtml = `
-                <div id="logout-modal" class="modal">
-                    <div class="modal-content">
-                        <h2>Sair da Conta</h2>
-                        <p>Tem certeza que deseja sair?</p>
-                        <div class="modal-buttons">
-                            <button id="confirm-logout" class="btn btn-danger">Sair</button>
-                            <button id="cancel-logout" class="btn btn-secondary">Cancelar</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            const modalContainer = document.createElement('div');
-            modalContainer.innerHTML = modalHtml;
-            document.body.appendChild(modalContainer.firstElementChild);
-
-            const modal = document.getElementById('logout-modal');
-            const confirmBtn = document.getElementById('confirm-logout');
-            const cancelBtn = document.getElementById('cancel-logout');
-
-            confirmBtn.addEventListener('click', () => {
-                // Clear all session-related data
-                sessionStorage.clear();
-                localStorage.clear();
-                
-                // Redirect to login page with absolute path
-                window.location.href = '../login/login.component.html';
-            });
-
-            cancelBtn.addEventListener('click', () => {
-                modal.remove();
-            });
-
-            // Close modal if clicked outside
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) {
-                    modal.remove();
-                }
-            });
-        }
-
-        function logout() {
-            createLogoutModal();
-        }
-    </script>
+    <script src="logout-modal.js"></script>
 </body>
 </html>
