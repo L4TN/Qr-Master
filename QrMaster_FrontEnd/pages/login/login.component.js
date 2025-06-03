@@ -1,7 +1,3 @@
-import { CONFIG } from '../../js/config.js';
-import { ApiService } from '../../js/services/api.js';
-import { SessionService } from '../../js/services/session.js';
-
 class LoginComponent {
     constructor() {
         this.elements = {};
@@ -120,7 +116,7 @@ class LoginComponent {
                 Nome: 'Atendente de Entrada (Dev)',
                 Id: 'DEV-ATENDENTE-ENTRADA'
             });
-            window.location.href = '../scanner-entrada/scanner-entrada.component.html';
+            window.location.href = '../scanner/scanner.component.html';
             return true;
         }
         return false;

@@ -1,4 +1,4 @@
-export const SessionService = {
+const SessionService = {
     setUser(userData) {
         localStorage.setItem('currentUser', JSON.stringify(userData));
     },
@@ -23,3 +23,8 @@ export const SessionService = {
         return user?.tipo || user?.tipo; // Compatibility with different formats
     }
 };
+
+export { SessionService };
+
+// Also make it available globally for non-module scripts
+window.SessionService = SessionService;

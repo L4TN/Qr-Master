@@ -68,3 +68,6 @@ class ApiService {
 }
 
 export { ApiService };
+
+// Also make it available globally for non-module scripts
+window.ApiService = ApiService;
