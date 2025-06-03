@@ -425,10 +425,23 @@ class ScannerComponent {
         });
     }
 
-    showConfirmationModal(type, amount, productName = null, callback) {
+    showConfirmationModal(type, amount, productNameOrCallback, callback = null) {
         const existingModal = document.getElementById('confirmation-modal');
         if (existingModal) {
             existingModal.remove();
+        }
+
+        // Handle different parameter patterns
+        let productName = null;
+        let actualCallback = null;
+        
+        if (typeof productNameOrCallback === 'function') {
+            // Credit operation: (type, amount, callback)
+            actualCallback = productNameOrCallback;
+        } else {
+            // Debit operation: (type, amount, productName, callback)
+            productName = productNameOrCallback;
+            actualCallback = callback;
         }
 
         const productInfo = productName ? `<p><strong>Produto:</strong> ${productName}</p>` : '';
@@ -436,9 +449,9 @@ class ScannerComponent {
         const modalHtml = `
             <div id="confirmation-modal" class="modal confirmation-modal">
                 <div class="modal-content">
-                    <h2>${type === 'credit' ? 'Confirmar Crédito' : 'Confirmar Débito'}</h2>
-                    ${productInfo}
+                    <h2>${type === 'credit' ? 'Confirmar operação de Crédito?' : 'Confirmar operação de Débito?'}</h2>
                     <p><strong>Valor:</strong> R$ ${amount.toFixed(2)}</p>
+                    ${productInfo}
                     <div class="modal-buttons">
                         <button id="confirm-action" class="btn btn-primary">Confirmar</button>
                         <button id="cancel-action" class="btn btn-secondary">Cancelar</button>
@@ -457,7 +470,9 @@ class ScannerComponent {
 
         confirmBtn.addEventListener('click', () => {
             modal.remove();
-            callback();
+            if (actualCallback && typeof actualCallback === 'function') {
+                actualCallback();
+            }
         });
 
         cancelBtn.addEventListener('click', () => modal.remove());

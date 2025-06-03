@@ -4,16 +4,21 @@ import { QRGenerator } from '../../js/qrcode-generator.js';
 import { ApiService } from '../../js/services/api.js';
 import { formatCurrency } from '../../js/utils.js';
 
+// Global variables for auto-refresh functionality
+let autoRefreshInterval = null;
+let guestData = null;
+let qrGenerator = null;
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Verificação dos dados do convidado
-    const guestData = SessionService.getUser();
+    guestData = SessionService.getUser();
     if (!guestData || SessionService.getUserRole() !== CONFIG.ROLES.GUEST) {
         window.location.href = '../login/login.component.html';
         return;
     }
 
     // Generate QR Code with guest's phone number
-    const qrGenerator = new QRGenerator('qr-code', 200);
+    qrGenerator = new QRGenerator('qr-code', 200);
     
     // Ensure phone number exists before generating QR Code
     if (guestData.telefone) {
@@ -27,30 +32,136 @@ document.addEventListener('DOMContentLoaded', () => {
     const balanceElement = document.getElementById('balance');
     balanceElement.textContent = formatCurrency(guestData.saldo || 0);
 
-    // Refresh button functionality
-    const refreshBtn = document.getElementById('refresh-btn');
-    refreshBtn.addEventListener('click', async () => {
+    // Update phone display
+    const phoneElement = document.getElementById('user-phone');
+    if (guestData.telefone) {
+        // Format phone number for display
+        const formattedPhone = guestData.telefone.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        phoneElement.textContent = `📱 ${formattedPhone}`;
+    } else {
+        phoneElement.textContent = '📱 Telefone não disponível';
+    }
+
+    // Refresh functionality (extracted to reusable function)
+    async function refreshUserData(showLoading = true) {
+        const refreshBtn = document.getElementById('refresh-btn');
+        const balanceElement = document.getElementById('balance');
+        
         try {
-            refreshBtn.classList.add('refreshing');
+            if (showLoading && refreshBtn) {
+                refreshBtn.classList.add('refreshing');
+            }
+            
             const updatedUserData = await ApiService.getUserByPhone(guestData.telefone);
             
             if (updatedUserData) {
-                SessionService.setUser(updatedUserData);
-                balanceElement.textContent = formatCurrency(updatedUserData.saldo || 0);
+                // Check if there are actual changes before updating UI
+                const hasChanges = hasDataChanged(guestData, updatedUserData);
                 
-                // Regenerate QR Code in case of any changes
-                qrGenerator.generate(updatedUserData.telefone);
-                
-                // Update guestData reference and reload transaction history
-                Object.assign(guestData, updatedUserData);
-                loadTransactionHistory();
+                if (hasChanges) {
+                    SessionService.setUser(updatedUserData);
+                    
+                    // Update balance only if it changed
+                    if (balanceElement && guestData.saldo !== updatedUserData.saldo) {
+                        balanceElement.textContent = formatCurrency(updatedUserData.saldo || 0);
+                    }
+                    
+                    // Regenerate QR Code only if phone changed (unlikely but possible)
+                    if (qrGenerator && guestData.telefone !== updatedUserData.telefone) {
+                        qrGenerator.generate(updatedUserData.telefone);
+                    }
+                    
+                    // Update transaction history only if it changed
+                    if (hasTransactionHistoryChanged(guestData.historico, updatedUserData.historico)) {
+                        loadTransactionHistory();
+                    }
+                    
+                    // Update guestData reference
+                    Object.assign(guestData, updatedUserData);
+                    
+                    console.log('User data refreshed with changes');
+                } else {
+                    console.log('User data refreshed - no changes detected');
+                }
             }
         } catch (error) {
             console.error('Error refreshing data:', error);
+            // Only show error message on manual refresh, not auto-refresh
+            if (showLoading) {
+                showMessage('Erro ao atualizar dados', 'error');
+            }
         } finally {
-            refreshBtn.classList.remove('refreshing');
+            if (showLoading && refreshBtn) {
+                refreshBtn.classList.remove('refreshing');
+            }
         }
-    });
+    }
+
+    // Helper function to check if data has changed
+    function hasDataChanged(oldData, newData) {
+        if (!oldData || !newData) return true;
+        
+        // Check key fields that would require UI updates
+        return (
+            oldData.saldo !== newData.saldo ||
+            oldData.telefone !== newData.telefone ||
+            oldData.tipo !== newData.tipo ||
+            hasTransactionHistoryChanged(oldData.historico, newData.historico)
+        );
+    }
+
+    // Helper function to check if transaction history has changed
+    function hasTransactionHistoryChanged(oldHistory, newHistory) {
+        if (!oldHistory && !newHistory) return false;
+        if (!oldHistory || !newHistory) return true;
+        if (oldHistory.length !== newHistory.length) return true;
+        
+        // Check if the most recent transaction is different
+        if (oldHistory.length > 0 && newHistory.length > 0) {
+            const oldLatest = oldHistory[0];
+            const newLatest = newHistory[0];
+            
+            return (
+                oldLatest.Dt_Transacao !== newLatest.Dt_Transacao ||
+                oldLatest.Valor_Transacao !== newLatest.Valor_Transacao ||
+                oldLatest.Tipo_Operacao !== newLatest.Tipo_Operacao ||
+                oldLatest.Produto !== newLatest.Produto
+            );
+        }
+        
+        return false;
+    }
+
+    // Manual refresh button functionality
+    const refreshBtn = document.getElementById('refresh-btn');
+    refreshBtn.addEventListener('click', () => refreshUserData(true));
+
+    // Auto-refresh functionality - every 5 seconds
+    function startAutoRefresh() {
+        // Clear any existing interval
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+        }
+        
+        // Set up new interval for auto-refresh every 5 seconds
+        autoRefreshInterval = setInterval(() => {
+            refreshUserData(false); // false = don't show loading indicator
+        }, 5000);
+        
+        console.log('Auto-refresh started - updating every 5 seconds');
+    }
+
+    // Stop auto-refresh functionality
+    function stopAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+            autoRefreshInterval = null;
+            console.log('Auto-refresh stopped');
+        }
+    }
+
+    // Start auto-refresh when component loads
+    startAutoRefresh();
 
     // Create logout confirmation modal
     function createLogoutModal() {
@@ -370,4 +481,27 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Initial load of transaction history
     loadTransactionHistory();
+
+    // Cleanup when page is about to unload
+    window.addEventListener('beforeunload', () => {
+        stopAutoRefresh();
+    });
+
+    // Cleanup when page visibility changes (user switches tabs/apps)
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            // Page is hidden, stop auto-refresh to save resources
+            stopAutoRefresh();
+        } else {
+            // Page is visible again, restart auto-refresh
+            startAutoRefresh();
+            // Immediately refresh data when coming back
+            refreshUserData(false);
+        }
+    });
+
+    // Cleanup when user navigates away (for SPA behavior)
+    window.addEventListener('pagehide', () => {
+        stopAutoRefresh();
+    });
 });
