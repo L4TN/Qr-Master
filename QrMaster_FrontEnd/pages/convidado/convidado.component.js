@@ -40,6 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 // Regenerate QR Code in case of any changes
                 qrGenerator.generate(updatedUserData.telefone);
+                
+                // Update guestData reference and reload transaction history
+                Object.assign(guestData, updatedUserData);
+                loadTransactionHistory();
             }
         } catch (error) {
             console.error('Error refreshing data:', error);
@@ -153,21 +157,215 @@ document.addEventListener('DOMContentLoaded', () => {
         logoutBtn.addEventListener('click', window.logout);
     }
 
-    // Load transaction history (placeholder)
-    const transactionsList = document.getElementById('transactions-list');
-    if (guestData.historico && guestData.historico.length > 0) {
-        guestData.historico.forEach(transaction => {
-            const li = document.createElement('li');
-            li.innerHTML = `
-                <span class="date">${transaction.data}</span>
-                <span class="product">${transaction.descricao}</span>
-                <span class="${transaction.tipo === 'credito' ? 'credito' : 'debito'}">
-                    ${transaction.tipo === 'credito' ? '+' : '-'} ${formatCurrency(transaction.valor)}
-                </span>
-            `;
-            transactionsList.appendChild(li);
-        });
-    } else {
-        transactionsList.innerHTML = 'Nenhuma transação encontrada';
+    // Attach refund event to button
+    const refundBtn = document.getElementById('refund-btn');
+    if (refundBtn) {
+        refundBtn.addEventListener('click', () => showRefundModal());
     }
+
+    // Refund functionality
+    function parseMoneyInput(value) {
+        if (!value) return 0;
+        return parseFloat(
+            value
+                .replace('R$', '')
+                .replace(/\./g, '')
+                .replace(',', '.')
+        );
+    }
+
+    function showMessage(text, type = 'info') {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `feedback-message ${type}`;
+        messageDiv.innerHTML = `
+            <span class="message-icon">${getMessageIcon(type)}</span>
+            <span class="message-text">${text}</span>
+        `;
+        
+        document.body.appendChild(messageDiv);
+        setTimeout(() => messageDiv.remove(), 4000);
+    }
+
+    function getMessageIcon(type) {
+        const icons = {
+            'success': '✅', 
+            'error': '❌',
+            'info': 'ℹ️', 
+            'warning': '⚠️'
+        };
+        return icons[type] || 'ℹ️';
+    }
+
+    function showRefundModal() {
+        const existingModal = document.getElementById('refund-modal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        const modalHtml = `
+            <div id="refund-modal" class="modal refund-modal">
+                <div class="modal-content">
+                    <h2>💸 Solicitar Extorno</h2>
+                    <p><strong>Seu Telefone:</strong> ${guestData.telefone}</p>
+                    <p><strong>Saldo Atual:</strong> R$ ${guestData.saldo.toFixed(2)}</p>
+                    
+                    <div class="input-group">
+                        <label for="refund-amount">Valor do Extorno</label>
+                        <input 
+                            type="text" 
+                            id="refund-amount" 
+                            placeholder="R$ 0,00"
+                            class="refund-input"
+                        >
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="refund-reason">Motivo do Extorno</label>
+                        <select id="refund-reason" class="refund-reason-select">
+                            <option value="Produto não entregue">Produto não entregue</option>
+                            <option value="Produto com defeito">Produto com defeito</option>
+                            <option value="Cancelamento do pedido">Cancelamento do pedido</option>
+                            <option value="Erro no valor cobrado">Erro no valor cobrado</option>
+                            <option value="Solicitação do cliente">Solicitação do cliente</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-buttons">
+                        <button id="confirm-refund" class="btn btn-danger">Solicitar Extorno</button>
+                        <button id="cancel-refund" class="btn btn-secondary">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const modalContainer = document.createElement('div');
+        modalContainer.innerHTML = modalHtml;
+        document.body.appendChild(modalContainer.firstElementChild);
+
+        const modal = document.getElementById('refund-modal');
+        const confirmBtn = document.getElementById('confirm-refund');
+        const cancelBtn = document.getElementById('cancel-refund');
+        const refundAmountInput = document.getElementById('refund-amount');
+
+        confirmBtn.addEventListener('click', () => processRefund());
+        cancelBtn.addEventListener('click', () => modal.remove());
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.remove();
+        });
+
+        // Focus on amount input
+        refundAmountInput.focus();
+    }
+
+    async function processRefund() {
+        const refundAmountInput = document.getElementById('refund-amount');
+        const refundReasonSelect = document.getElementById('refund-reason');
+        const modal = document.getElementById('refund-modal');
+
+        if (!refundAmountInput || !refundReasonSelect) {
+            showMessage('Campos obrigatórios não encontrados', 'error');
+            return;
+        }
+
+        const refundAmount = parseMoneyInput(refundAmountInput.value);
+        const refundReason = refundReasonSelect.value;
+
+        if (isNaN(refundAmount) || refundAmount <= 0) {
+            showMessage('Valor de extorno inválido', 'error');
+            return;
+        }
+
+        if (!refundReason) {
+            showMessage('Motivo do extorno é obrigatório', 'error');
+            return;
+        }
+
+        try {
+            modal.remove();
+            
+            const result = await ApiService.refundBalance(
+                guestData.telefone,
+                refundAmount,
+                'GUEST_REQUEST', // Guest-initiated refund
+                refundReason
+            );
+
+            showMessage('Solicitação de extorno enviada com sucesso', 'success');
+            
+            // Refresh guest data to show updated balance
+            const updatedUserData = await ApiService.getUserByPhone(guestData.telefone);
+            if (updatedUserData) {
+                SessionService.setUser(updatedUserData);
+                const balanceElement = document.getElementById('balance');
+                balanceElement.textContent = formatCurrency(updatedUserData.saldo || 0);
+                
+                // Update guestData reference and reload transaction history
+                Object.assign(guestData, updatedUserData);
+                loadTransactionHistory();
+            }
+
+        } catch (error) {
+            console.error('Erro ao processar extorno:', error);
+            showMessage(error.message || 'Erro ao processar extorno', 'error');
+        }
+    }
+
+    // Load transaction history
+    function loadTransactionHistory() {
+        const transactionsList = document.getElementById('transactions-list');
+        
+        if (guestData.historico && guestData.historico.length > 0) {
+            transactionsList.innerHTML = ''; // Clear existing content
+            
+            guestData.historico.forEach(transaction => {
+                const li = document.createElement('li');
+                li.className = 'transaction-item';
+                
+                // Format date
+                const date = new Date(transaction.Dt_Transacao);
+                const formattedDate = date.toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // Determine transaction type and icon
+                const isCredit = transaction.Tipo_Operacao.toLowerCase() === 'credito';
+                const icon = isCredit ? '💰' : '🛒';
+                const typeClass = isCredit ? 'credit' : 'debit';
+                const sign = isCredit ? '+' : '-';
+                
+                // Get product name or operation description
+                const description = transaction.Produto || (isCredit ? 'Crédito adicionado' : 'Débito realizado');
+                
+                li.innerHTML = `
+                    <div class="transaction-header">
+                        <span class="transaction-icon">${icon}</span>
+                        <div class="transaction-info">
+                            <span class="transaction-description">${description}</span>
+                            <span class="transaction-date">${formattedDate}</span>
+                        </div>
+                        <span class="transaction-amount ${typeClass}">
+                            ${sign} ${formatCurrency(parseFloat(transaction.Valor_Transacao))}
+                        </span>
+                    </div>
+                    <div class="transaction-details">
+                        <small>Saldo anterior: ${formatCurrency(parseFloat(transaction.Saldo_Anterior))}</small>
+                        <small>Saldo atual: ${formatCurrency(parseFloat(transaction.Saldo_Atual))}</small>
+                    </div>
+                `;
+                
+                transactionsList.appendChild(li);
+            });
+        } else {
+            transactionsList.innerHTML = '<li class="no-transactions">Nenhuma transação encontrada</li>';
+        }
+    }
+    
+    // Initial load of transaction history
+    loadTransactionHistory();
 });

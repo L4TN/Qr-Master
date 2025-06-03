@@ -33,9 +33,16 @@ class ScannerComponent {
     updateAttendantInfo() {
         const attendantNameEl = document.getElementById('attendant-name');
         if (attendantNameEl) {
-            debugger
             attendantNameEl.textContent = `${this.state.attendant.nome} - ${this.state.attendant.cargo} - ${this.state.attendant.atendente_id}`;
         }
+    }
+
+    getAvailableProducts() {
+        if (!this.state.attendant.produtos) return [];
+        
+        return CONFIG.CARDAPIO.filter(product => 
+            this.state.attendant.produtos.includes(product.index.toString())
+        );
     }
 
     async initScanner() {
@@ -165,21 +172,24 @@ class ScannerComponent {
                 </div>
             `;
         } else if (attendantRole === CONFIG.ROLES.BOOTH_ATTENDANT) {
+            const availableProducts = this.getAvailableProducts();
+            const productOptions = availableProducts.map(product => 
+                `<option value="${product.index}" data-price="${product.preco}">${product.item} - R$ ${product.preco.toFixed(2)}</option>`
+            ).join('');
+
             actionInput = `
                 <div class="debit-input-group">
-                    <label for="debit-amount">Debitar Valor</label>
+                    <label for="product-select">Selecionar Produto</label>
                     <div class="input-container">
-                        <input 
-                            type="text" 
-                            id="debit-amount" 
-                            placeholder="Valor do débito"
-                        >
-                        <input 
-                            type="text" 
-                            id="product-name" 
-                            placeholder="Nome do produto"
-                        >
-                        <button id="debit-btn" class="debit-btn">Debitar</button>
+                        <select id="product-select" class="product-select">
+                            <option value="">Selecione um produto...</option>
+                            ${productOptions}
+                        </select>
+                        <div class="selected-product-info" id="selected-product-info" style="display: none;">
+                            <span id="selected-product-name"></span>
+                            <span id="selected-product-price"></span>
+                        </div>
+                        <button id="debit-btn" class="debit-btn" disabled>Debitar</button>
                     </div>
                 </div>
             `;
@@ -188,7 +198,6 @@ class ScannerComponent {
         guestInfoEl.innerHTML = `
             <div class="guest-details">
                 <p><strong>📱 Telefone:</strong> ${this.formatPhone(guestData.telefone)}</p>
-                <p><strong>👤 Nome:</strong> ${guestData.nome}</p>
                 <p><strong>🏷️ Tipo:</strong> ${guestData.tipo}</p>
                 <p><strong>💰 Saldo:</strong> R$ ${guestData.saldo.toFixed(2)}</p>
                 ${actionInput}
@@ -202,10 +211,17 @@ class ScannerComponent {
             }
         } else if (attendantRole === CONFIG.ROLES.BOOTH_ATTENDANT) {
             const debitBtn = document.getElementById('debit-btn');
+            const productSelect = document.getElementById('product-select');
+            
             if (debitBtn) {
                 debitBtn.addEventListener('click', () => this.handleDebitBalance());
             }
+            
+            if (productSelect) {
+                productSelect.addEventListener('change', () => this.handleProductSelection());
+            }
         }
+
     }
 
     showLoadingState() {
@@ -336,50 +352,70 @@ class ScannerComponent {
         window.resetScanner = () => this.resetScanner();
     }
 
-    async handleDebitBalance() {
-        const debitAmountInput = document.getElementById('debit-amount');
-        const productNameInput = document.getElementById('product-name');
+    handleProductSelection() {
+        const productSelect = document.getElementById('product-select');
+        const debitBtn = document.getElementById('debit-btn');
+        const productInfo = document.getElementById('selected-product-info');
+        const productName = document.getElementById('selected-product-name');
+        const productPrice = document.getElementById('selected-product-price');
+
+        if (!productSelect.value) {
+            debitBtn.disabled = true;
+            productInfo.style.display = 'none';
+            return;
+        }
+
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        const price = parseFloat(selectedOption.dataset.price);
         
-        if (!debitAmountInput || !productNameInput) {
-            this.showMessage('Campos obrigatórios não encontrados', 'error');
+        productName.textContent = selectedOption.text.split(' - R$')[0];
+        productPrice.textContent = `R$ ${price.toFixed(2)}`;
+        productInfo.style.display = 'block';
+        
+        // Check if guest has sufficient balance
+        if (price > this.state.currentGuestData.saldo) {
+            debitBtn.disabled = true;
+            this.showMessage('Saldo insuficiente para este produto', 'warning');
+        } else {
+            debitBtn.disabled = false;
+        }
+    }
+
+    async handleDebitBalance() {
+        const productSelect = document.getElementById('product-select');
+        
+        if (!productSelect || !productSelect.value) {
+            this.showMessage('Selecione um produto', 'error');
             return;
         }
 
-        const debitAmount = this.parseMoneyInput(debitAmountInput.value);
-        const productName = productNameInput.value.trim();
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        const productPrice = parseFloat(selectedOption.dataset.price);
+        const productName = selectedOption.text.split(' - R$')[0];
 
-        if (isNaN(debitAmount) || debitAmount <= 0) {
-            this.showMessage('Valor de débito inválido', 'error');
-            return;
-        }
-
-        if (!productName) {
-            this.showMessage('Nome do produto é obrigatório', 'error');
-            return;
-        }
-
-        if (debitAmount > this.state.currentGuestData.saldo) {
+        if (productPrice > this.state.currentGuestData.saldo) {
             this.showMessage('Saldo insuficiente', 'error');
             return;
         }
 
-        this.showConfirmationModal('debit', debitAmount, async () => {
+        this.showConfirmationModal('debit', productPrice, productName, async () => {
             try {
                 this.showLoadingState();
                 
                 const result = await ApiService.debitBalance(
                     this.state.currentGuestData.telefone, 
-                    debitAmount, 
+                    productPrice, 
                     productName,
-                    this.state.attendant.id || this.state.attendant.Id
+                    this.state.attendant.atendente_id || this.state.attendant.Id
                 );
 
                 this.showMessage('Saldo debitado com sucesso', 'success');
                 
                 await this.processGuestData(this.state.currentGuestData.telefone);
                 
-                debitAmountInput.value = '';
-                productNameInput.value = '';
+                // Reset product selection
+                productSelect.value = '';
+                this.handleProductSelection();
             } catch (error) {
                 console.error('Erro ao debitar saldo:', error);
                 this.showMessage(error.message || 'Erro ao debitar saldo', 'error');
@@ -389,17 +425,20 @@ class ScannerComponent {
         });
     }
 
-    showConfirmationModal(type, amount, callback) {
+    showConfirmationModal(type, amount, productName = null, callback) {
         const existingModal = document.getElementById('confirmation-modal');
         if (existingModal) {
             existingModal.remove();
         }
 
+        const productInfo = productName ? `<p><strong>Produto:</strong> ${productName}</p>` : '';
+        
         const modalHtml = `
             <div id="confirmation-modal" class="modal confirmation-modal">
                 <div class="modal-content">
                     <h2>${type === 'credit' ? 'Confirmar Crédito' : 'Confirmar Débito'}</h2>
-                    <p>Valor: R$ ${amount.toFixed(2)}</p>
+                    ${productInfo}
+                    <p><strong>Valor:</strong> R$ ${amount.toFixed(2)}</p>
                     <div class="modal-buttons">
                         <button id="confirm-action" class="btn btn-primary">Confirmar</button>
                         <button id="cancel-action" class="btn btn-secondary">Cancelar</button>
@@ -427,6 +466,7 @@ class ScannerComponent {
             if (e.target === modal) modal.remove();
         });
     }
+
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -160,19 +160,47 @@ body {
     color: #374151;
 }
 
-.input-group input {
+.input-group input,
+.input-group select {
     width: 100%;
     padding: 12px 15px;
     border: 2px solid #e2e8f0;
     border-radius: 8px;
     font-size: 1rem;
     transition: all 0.3s ease;
+    background: white;
 }
 
-.input-group input:focus {
+.input-group input:focus,
+.input-group select:focus {
     border-color: #4f46e5;
     outline: none;
     box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+.product-select {
+    margin-bottom: 15px;
+}
+
+.selected-product-info {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid #10b981;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.selected-product-info span {
+    font-weight: 600;
+    color: #065f46;
+}
+
+#selected-product-price {
+    font-size: 1.1rem;
+    color: #059669;
 }
 
 .btn-primary {
@@ -192,6 +220,20 @@ body {
 .btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+}
+
+.btn-primary:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.debit-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 .extorno-section {
@@ -398,3 +440,4 @@ body {
 .confirmation-modal .btn-secondary:hover {
     background: #cbd5e0;
 }
+
