@@ -24,6 +24,7 @@ class ScannerComponent {
         const attendant = SessionService.getUser();
         if (!attendant) {
             window.location.href = '../login/login.component.html';
+            return;
         }
         this.state.attendant = attendant;
         this.updateAttendantInfo();
@@ -31,8 +32,9 @@ class ScannerComponent {
 
     updateAttendantInfo() {
         const attendantNameEl = document.getElementById('attendant-name');
-        attendantNameEl && (attendantNameEl.textContent = 
-            `${this.state.attendant.nome} - ${this.state.attendant.cargo}`);
+        if (attendantNameEl) {
+            attendantNameEl.textContent = `${this.state.attendant.nome} - ${this.state.attendant.cargo}`;
+        }
     }
 
     async initScanner() {
@@ -49,6 +51,7 @@ class ScannerComponent {
                 this.handleScanError.bind(this)
             );
         } catch (error) {
+            console.error('Scanner initialization error:', error);
             this.showMessage('Error accessing camera', 'error');
         }
     }
@@ -57,7 +60,6 @@ class ScannerComponent {
         try {
             await this.state.html5QrCode.stop();
             
-            // Validate phone number more strictly
             if (!this.isValidPhone(decodedText)) {
                 this.showMessage('Invalid phone number', 'error');
                 this.restartScanner();
@@ -74,15 +76,28 @@ class ScannerComponent {
     }
 
     handleScanError(error) {
-        if (!error.includes('No MultiFormat Readers')) {
-            console.warn('Scanner error:', error);
-        }
+        console.warn('Scanner error:', error);
     }
 
     isValidPhone(phone) {
-        // More robust phone validation
         const phoneRegex = /^[1-9]{2}[9]?[0-9]{8}$/;
         return phoneRegex.test(phone);
+    }
+
+    parseMoneyInput(value) {
+        if (!value) return 0;
+        return parseFloat(
+            value
+                .replace('R$', '')
+                .replace(/\./g, '')
+                .replace(',', '.')
+        );
+    }
+
+    formatPhone(phone) {
+        const cleaned = phone.replace(/\D/g, '');
+        const match = cleaned.match(/^(\d{2})(\d{5})(\d{4})$/);
+        return match ? `(${match[1]}) ${match[2]}-${match[3]}` : phone;
     }
 
     async processGuestData(phone) {
@@ -90,7 +105,6 @@ class ScannerComponent {
             this.toggleSections();
             const guestData = await this.fetchGuestData(phone);
             
-            // Additional validation of guest data
             if (!guestData || !guestData.telefone) {
                 this.showMessage('Guest not found', 'error');
                 this.restartScanner();
@@ -108,10 +122,8 @@ class ScannerComponent {
 
     async fetchGuestData(phone) {
         try {
-            // Use actual API call to fetch user data
             const userData = await ApiService.getUserByPhone(phone);
             
-            // If no user found, show error
             if (!userData) {
                 this.showMessage('User not registered', 'error');
                 return null;
@@ -126,45 +138,95 @@ class ScannerComponent {
     }
 
     toggleSections() {
-        document.getElementById('scanner-section').classList.toggle('hidden');
-        document.getElementById('operation-section').classList.toggle('hidden');
+        document.getElementById('scanner-section').classList.add('hidden');
+        document.getElementById('operation-section').classList.remove('hidden');
     }
 
     displayGuestInfo(guestData) {
         const guestInfoEl = document.getElementById('guest-info');
+        if (!guestInfoEl) return;
+
+        const attendantRole = this.state.attendant.cargo;
+        let actionInput = '';
+
+        if (attendantRole === CONFIG.ROLES.ENTRY_ATTENDANT) {
+            actionInput = `
+                <div class="credit-input-group">
+                    <label for="credit-amount">Adicionar Crédito</label>
+                    <div class="input-container">
+                        <input 
+                            type="text" 
+                            id="credit-amount" 
+                            placeholder="Valor do crédito"
+                        >
+                        <button id="credit-btn" class="credit-btn">Creditar</button>
+                    </div>
+                </div>
+            `;
+        } else if (attendantRole === CONFIG.ROLES.BOOTH_ATTENDANT) {
+            actionInput = `
+                <div class="debit-input-group">
+                    <label for="debit-amount">Debitar Valor</label>
+                    <div class="input-container">
+                        <input 
+                            type="text" 
+                            id="debit-amount" 
+                            placeholder="Valor do débito"
+                        >
+                        <input 
+                            type="text" 
+                            id="product-name" 
+                            placeholder="Nome do produto"
+                        >
+                        <button id="debit-btn" class="debit-btn">Debitar</button>
+                    </div>
+                </div>
+            `;
+        }
+
         guestInfoEl.innerHTML = `
-            <p><strong>📱 Phone:</strong> ${guestData.telefone}</p>
-            <p><strong>👤 Type:</strong> ${guestData.tipo || 'Unknown'}</p>
-            <p><strong>💰 Balance:</strong> R$ ${(guestData.saldo || 0).toFixed(2)}</p>
+            <div class="guest-details">
+                <p><strong>📱 Telefone:</strong> ${this.formatPhone(guestData.telefone)}</p>
+                <p><strong>👤 Nome:</strong> ${guestData.nome}</p>
+                <p><strong>🏷️ Tipo:</strong> ${guestData.tipo}</p>
+                <p><strong>💰 Saldo:</strong> R$ ${guestData.saldo.toFixed(2)}</p>
+                ${actionInput}
+            </div>
         `;
-    }
 
-    restartScanner() {
-        this.toggleSections();
-        this.resetState();
-        
-        setTimeout(() => {
-            if (this.state.html5QrCode) {
-                this.state.html5QrCode.stop().then(() => this.initScanner());
+        if (attendantRole === CONFIG.ROLES.ENTRY_ATTENDANT) {
+            const creditBtn = document.getElementById('credit-btn');
+            if (creditBtn) {
+                creditBtn.addEventListener('click', () => this.handleCreditBalance());
             }
-        }, 500);
+        } else if (attendantRole === CONFIG.ROLES.BOOTH_ATTENDANT) {
+            const debitBtn = document.getElementById('debit-btn');
+            if (debitBtn) {
+                debitBtn.addEventListener('click', () => this.handleDebitBalance());
+            }
+        }
     }
 
-    resetState() {
-        this.state.currentGuestId = null;
-        this.state.currentGuestData = null;
+    showLoadingState() {
+        // Implement loading state logic
+        const loadingIndicator = document.createElement('div');
+        loadingIndicator.id = 'loading-indicator';
+        loadingIndicator.textContent = 'Carregando...';
+        document.body.appendChild(loadingIndicator);
     }
 
-    showMessage(text, type) {
-        const icons = {
-            'success': '✅', 'error': '❌',
-            'info': 'ℹ️', 'warning': '⚠️'
-        };
+    hideLoadingState() {
+        const loadingIndicator = document.getElementById('loading-indicator');
+        if (loadingIndicator) {
+            loadingIndicator.remove();
+        }
+    }
 
+    showMessage(text, type = 'info') {
         const messageDiv = document.createElement('div');
         messageDiv.className = `feedback-message ${type}`;
         messageDiv.innerHTML = `
-            <span class="message-icon">${icons[type] || 'ℹ️'}</span>
+            <span class="message-icon">${this.getMessageIcon(type)}</span>
             <span class="message-text">${text}</span>
         `;
         
@@ -172,14 +234,171 @@ class ScannerComponent {
         setTimeout(() => messageDiv.remove(), 4000);
     }
 
+    getMessageIcon(type) {
+        const icons = {
+            'success': '✅', 
+            'error': '❌',
+            'info': 'ℹ️', 
+            'warning': '⚠️'
+        };
+        return icons[type] || 'ℹ️';
+    }
+
+    restartScanner() {
+        document.getElementById('scanner-section').classList.remove('hidden');
+        document.getElementById('operation-section').classList.add('hidden');
+        
+        if (this.state.html5QrCode) {
+            this.state.html5QrCode.stop()
+                .then(() => this.initScanner())
+                .catch(console.error);
+        }
+    }
+
     setupEventListeners() {
-        window.resetScanner = () => this.restartScanner();
-        window.addEventListener('beforeunload', () => {
-            if (this.state.html5QrCode) {
-                this.state.html5QrCode.stop().catch(console.error);
+        const newScanBtn = document.getElementById('new-scan-btn');
+        if (newScanBtn) {
+            newScanBtn.addEventListener('click', () => this.restartScanner());
+        }
+    }
+
+    async handleCreditBalance() {
+        const creditAmountInput = document.getElementById('credit-amount');
+        if (!creditAmountInput) {
+            this.showMessage('Campo de valor não encontrado', 'error');
+            return;
+        }
+
+        const creditAmount = this.parseMoneyInput(creditAmountInput.value);
+
+        if (isNaN(creditAmount) || creditAmount <= 0) {
+            this.showMessage('Valor de crédito inválido', 'error');
+            return;
+        }
+
+        this.showConfirmationModal('credit', creditAmount, async () => {
+            try {
+                this.showLoadingState();
+                
+                debugger
+
+                const result = await ApiService.creditBalance(
+                    this.state.currentGuestData.telefone, 
+                    creditAmount, 
+                    this.state.attendant.atendente_id || this.state.attendant.Id
+                );
+
+                this.showMessage('Saldo creditado com sucesso', 'success');
+                
+                await this.processGuestData(this.state.currentGuestData.telefone);
+                
+                creditAmountInput.value = '';
+            } catch (error) {
+                console.error('Erro ao creditar saldo:', error);
+                this.showMessage(error.message || 'Erro ao creditar saldo', 'error');
+            } finally {
+                this.hideLoadingState();
             }
+        });
+    }
+
+    async handleDebitBalance() {
+        const debitAmountInput = document.getElementById('debit-amount');
+        const productNameInput = document.getElementById('product-name');
+        
+        if (!debitAmountInput || !productNameInput) {
+            this.showMessage('Campos obrigatórios não encontrados', 'error');
+            return;
+        }
+
+        const debitAmount = this.parseMoneyInput(debitAmountInput.value);
+        const productName = productNameInput.value.trim();
+
+        if (isNaN(debitAmount) || debitAmount <= 0) {
+            this.showMessage('Valor de débito inválido', 'error');
+            return;
+        }
+
+        if (!productName) {
+            this.showMessage('Nome do produto é obrigatório', 'error');
+            return;
+        }
+
+        if (debitAmount > this.state.currentGuestData.saldo) {
+            this.showMessage('Saldo insuficiente', 'error');
+            return;
+        }
+
+        this.showConfirmationModal('debit', debitAmount, async () => {
+            try {
+                this.showLoadingState();
+                
+                const result = await ApiService.debitBalance(
+                    this.state.currentGuestData.telefone, 
+                    debitAmount, 
+                    productName,
+                    this.state.attendant.id || this.state.attendant.Id
+                );
+
+                this.showMessage('Saldo debitado com sucesso', 'success');
+                
+                await this.processGuestData(this.state.currentGuestData.telefone);
+                
+                debitAmountInput.value = '';
+                productNameInput.value = '';
+            } catch (error) {
+                console.error('Erro ao debitar saldo:', error);
+                this.showMessage(error.message || 'Erro ao debitar saldo', 'error');
+            } finally {
+                this.hideLoadingState();
+            }
+        });
+    }
+
+    showConfirmationModal(type, amount, callback) {
+        const existingModal = document.getElementById('confirmation-modal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        const modalHtml = `
+            <div id="confirmation-modal" class="modal confirmation-modal">
+                <div class="modal-content">
+                    <h2>${type === 'credit' ? 'Confirmar Crédito' : 'Confirmar Débito'}</h2>
+                    <p>Valor: R$ ${amount.toFixed(2)}</p>
+                    <div class="modal-buttons">
+                        <button id="confirm-action" class="btn btn-primary">Confirmar</button>
+                        <button id="cancel-action" class="btn btn-secondary">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const modalContainer = document.createElement('div');
+        modalContainer.innerHTML = modalHtml;
+        document.body.appendChild(modalContainer.firstElementChild);
+
+        const modal = document.getElementById('confirmation-modal');
+        const confirmBtn = document.getElementById('confirm-action');
+        const cancelBtn = document.getElementById('cancel-action');
+
+        confirmBtn.addEventListener('click', () => {
+            modal.remove();
+            callback();
+        });
+
+        cancelBtn.addEventListener('click', () => modal.remove());
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.remove();
         });
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => new ScannerComponent());
+document.addEventListener('DOMContentLoaded', () => {
+    try {
+        new ScannerComponent();
+    } catch (error) {
+        console.error('Erro ao inicializar ScannerComponent:', error);
+    }
+});

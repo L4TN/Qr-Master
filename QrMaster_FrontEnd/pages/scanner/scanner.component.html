@@ -7,6 +7,8 @@
     
     <link rel="stylesheet" href="scanner.component.css">
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 </head>
 <body>
     <div class="container">
@@ -46,5 +48,34 @@
 
     <script type="module" src="scanner.component.js"></script>
     <script src="logout-modal.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Currency mask for credit and debit inputs
+            function setupCurrencyMask(inputId) {
+                $(`#${inputId}`).mask('000.000.000.000.000,00', {
+                    reverse: true,
+                    placeholder: "R$ 0,00"
+                });
+            }
+
+            // Dynamically set up masks when inputs are added
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.type === 'childList') {
+                        const creditInput = document.getElementById('credit-amount');
+                        const debitInput = document.getElementById('debit-amount');
+                        
+                        if (creditInput) setupCurrencyMask('credit-amount');
+                        if (debitInput) setupCurrencyMask('debit-amount');
+                    }
+                });
+            });
+
+            observer.observe(document.getElementById('guest-info'), { 
+                childList: true, 
+                subtree: true 
+            });
+        });
+    </script>
 </body>
 </html>
