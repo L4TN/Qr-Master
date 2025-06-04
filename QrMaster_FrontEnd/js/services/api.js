@@ -1,21 +1,19 @@
-import { CONFIG } from '../config.js';
-
 class ApiService {
     static async getUserByPhone(phone) {
-        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.USER}?telefone=${phone}`, {
+        const response = await fetch(`${window.CONFIG.API.BASE_URL}${window.CONFIG.API.ENDPOINTS.USER}?telefone=${phone}`, {
             method: 'GET', // Explicitly set method
             headers: {
-                'x-api-key': CONFIG.API.API_KEY
+                'x-api-key': window.CONFIG.API.API_KEY
             }
         });
         return this._handleResponse(response);
     }
     
     static async creditBalance(telefone, valor, atendente_id) {
-        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.CREDIT}`, {
+        const response = await fetch(`${window.CONFIG.API.BASE_URL}${window.CONFIG.API.ENDPOINTS.CREDIT}`, {
             method: 'POST',
             headers: {
-                'x-api-key': CONFIG.API.API_KEY
+                'x-api-key': window.CONFIG.API.API_KEY
             },
             body: JSON.stringify({
                 telefone,
@@ -27,10 +25,10 @@ class ApiService {
     }
     
     static async debitBalance(telefone, valor, produto, atendente_id) {
-        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.DEBIT}`, {
+        const response = await fetch(`${window.CONFIG.API.BASE_URL}${window.CONFIG.API.ENDPOINTS.DEBIT}`, {
             method: 'POST',
             headers: {
-                'x-api-key': CONFIG.API.API_KEY
+                'x-api-key': window.CONFIG.API.API_KEY
             },
             body: JSON.stringify({
                 telefone,
@@ -43,10 +41,10 @@ class ApiService {
     }
     
     static async refundBalance(telefone, valor, atendente_id, motivo = 'Extorno solicitado') {
-        const response = await fetch(`${CONFIG.API.BASE_URL}${CONFIG.API.ENDPOINTS.REFUND}`, {
+        const response = await fetch(`${window.CONFIG.API.BASE_URL}${window.CONFIG.API.ENDPOINTS.REFUND}`, {
             method: 'POST',
             headers: {
-                'x-api-key': CONFIG.API.API_KEY
+                'x-api-key': window.CONFIG.API.API_KEY
             },
             body: JSON.stringify({
                 telefone,
@@ -67,7 +65,5 @@ class ApiService {
     }
 }
 
-export { ApiService };
-
-// Also make it available globally for non-module scripts
+// Make it available globally
 window.ApiService = ApiService;

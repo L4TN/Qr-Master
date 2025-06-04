@@ -23,7 +23,7 @@ function createLogoutModal() {
     confirmBtn.addEventListener('click', () => {
         sessionStorage.clear();
         localStorage.clear();
-        window.location.href = '../login/login.component.html';
+        window.location.href = '/pages/login/login.component.html';
     });
 
     cancelBtn.addEventListener('click', () => modal.remove());

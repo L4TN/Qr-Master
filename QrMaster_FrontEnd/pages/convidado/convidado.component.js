@@ -1,9 +1,3 @@
-import { CONFIG } from '../../js/config.js';
-import { SessionService } from '../../js/services/session.js'
-import { QRGenerator } from '../../js/qrcode-generator.js';
-import { ApiService } from '../../js/services/api.js';
-import { formatCurrency } from '../../js/utils.js';
-
 // Global variables for auto-refresh functionality
 let autoRefreshInterval = null;
 let guestData = null;
@@ -11,14 +5,14 @@ let qrGenerator = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Verificação dos dados do convidado
-    guestData = SessionService.getUser();
-    if (!guestData || SessionService.getUserRole() !== CONFIG.ROLES.GUEST) {
-        window.location.href = '../login/login.component.html';
+    guestData = window.SessionService.getUser();
+    if (!guestData || window.SessionService.getUserRole() !== window.CONFIG.ROLES.GUEST) {
+        window.location.href = '/pages/login/login.component.html';
         return;
     }
 
     // Generate QR Code with guest's phone number
-    qrGenerator = new QRGenerator('qr-code', 200);
+    qrGenerator = new window.QRGenerator('qr-code', 200);
     
     // Ensure phone number exists before generating QR Code
     if (guestData.telefone) {
@@ -30,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update balance display
     const balanceElement = document.getElementById('balance');
-    balanceElement.textContent = formatCurrency(guestData.saldo || 0);
+    balanceElement.textContent = window.formatCurrency(guestData.saldo || 0);
 
     // Update phone display
     const phoneElement = document.getElementById('user-phone');
@@ -52,18 +46,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 refreshBtn.classList.add('refreshing');
             }
             
-            const updatedUserData = await ApiService.getUserByPhone(guestData.telefone);
+            const updatedUserData = await window.ApiService.getUserByPhone(guestData.telefone);
             
             if (updatedUserData) {
                 // Check if there are actual changes before updating UI
                 const hasChanges = hasDataChanged(guestData, updatedUserData);
                 
                 if (hasChanges) {
-                    SessionService.setUser(updatedUserData);
+                    window.SessionService.setUser(updatedUserData);
                     
                     // Update balance only if it changed
                     if (balanceElement && guestData.saldo !== updatedUserData.saldo) {
-                        balanceElement.textContent = formatCurrency(updatedUserData.saldo || 0);
+                        balanceElement.textContent = window.formatCurrency(updatedUserData.saldo || 0);
                     }
                     
                     // Regenerate QR Code only if phone changed (unlikely but possible)
@@ -188,11 +182,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         confirmBtn.addEventListener('click', () => {
             // Clear all session-related data
-            SessionService.clear(); // Clears current user
+            window.SessionService.clear(); // Clears current user
             localStorage.clear(); // Additional safeguard to clear all local storage
             
             // Redirect to login page with absolute path
-            window.location.href = '../login/login.component.html';
+            window.location.href = '/pages/login/login.component.html';
         });
 
         cancelBtn.addEventListener('click', () => {
@@ -334,6 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <label for="refund-reason">Motivo do Extorno</label>
                         <select id="refund-reason" class="refund-reason-select">
                             <option value="Comida fria ou estragada">Comida fria ou estragada</option>
+                            <option value="Quero meu dinheiro de volta</option>
                             <option value="Produto não disponível">Produto não disponível</option>
                             <option value="Erro no pedido">Erro no pedido</option>
                             <option value="Brincadeira não funcionou">Brincadeira não funcionou</option>
@@ -398,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             modal.remove();
             
-            const result = await ApiService.refundBalance(
+            const result = await window.ApiService.refundBalance(
                 guestData.telefone,
                 refundAmount,
                 'GUEST_REQUEST', // Guest-initiated refund
@@ -408,11 +403,11 @@ document.addEventListener('DOMContentLoaded', () => {
             showMessage('Solicitação de extorno enviada com sucesso', 'success');
             
             // Refresh guest data to show updated balance
-            const updatedUserData = await ApiService.getUserByPhone(guestData.telefone);
+            const updatedUserData = await window.ApiService.getUserByPhone(guestData.telefone);
             if (updatedUserData) {
-                SessionService.setUser(updatedUserData);
+                window.SessionService.setUser(updatedUserData);
                 const balanceElement = document.getElementById('balance');
-                balanceElement.textContent = formatCurrency(updatedUserData.saldo || 0);
+                balanceElement.textContent = window.formatCurrency(updatedUserData.saldo || 0);
                 
                 // Update guestData reference and reload transaction history
                 Object.assign(guestData, updatedUserData);
@@ -463,12 +458,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="transaction-date">${formattedDate}</span>
                         </div>
                         <span class="transaction-amount ${typeClass}">
-                            ${sign} ${formatCurrency(parseFloat(transaction.Valor_Transacao))}
+                            ${sign} ${window.formatCurrency(parseFloat(transaction.Valor_Transacao))}
                         </span>
                     </div>
                     <div class="transaction-details">
-                        <small>Saldo anterior: ${formatCurrency(parseFloat(transaction.Saldo_Anterior))}</small>
-                        <small>Saldo atual: ${formatCurrency(parseFloat(transaction.Saldo_Atual))}</small>
+                        <small>Saldo anterior: ${window.formatCurrency(parseFloat(transaction.Saldo_Anterior))}</small>
+                        <small>Saldo atual: ${window.formatCurrency(parseFloat(transaction.Saldo_Atual))}</small>
                     </div>
                 `;
                 

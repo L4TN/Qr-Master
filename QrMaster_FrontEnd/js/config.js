@@ -92,7 +92,5 @@ const CONFIG = {
   }
 };
 
-export { CONFIG };
-
-// Also make it available globally for non-module scripts
+// Make it available globally
 window.CONFIG = CONFIG;

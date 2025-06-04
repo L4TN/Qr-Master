@@ -1,4 +1,4 @@
-export class QRGenerator {
+class QRGenerator {
   constructor(elementId, size = 100) {  // Reduced default size from 200 to 100
     this.element = document.getElementById(elementId);
     this.size = size;
@@ -39,3 +39,6 @@ export class QRGenerator {
     return phone && phone.length >= 10 && phone.length <= 11;
   }
 }
+
+// Make it available globally
+window.QRGenerator = QRGenerator;

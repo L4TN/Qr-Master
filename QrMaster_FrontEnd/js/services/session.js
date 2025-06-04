@@ -17,14 +17,10 @@ const SessionService = {
     },
 
     getUserRole() {
-        debugger;
-
         const user = this.getUser();
         return user?.tipo || user?.tipo; // Compatibility with different formats
     }
 };
 
-export { SessionService };
-
-// Also make it available globally for non-module scripts
+// Make it available globally
 window.SessionService = SessionService;

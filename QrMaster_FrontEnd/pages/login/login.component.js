@@ -26,7 +26,7 @@ class LoginComponent {
 
     clearSession() {
         localStorage.removeItem('currentUser');
-        SessionService.clear();
+        window.SessionService.clear();
     }
 
     cacheElements() {
@@ -68,7 +68,7 @@ class LoginComponent {
             tipo: "NAO-IDENTIFICADO"
         };
         
-        SessionService.setUser(userData);
+        window.SessionService.setUser(userData);
         window.location.href = '../scanner/scanner.component.html';
     }
 
@@ -90,10 +90,10 @@ class LoginComponent {
 
         try {
             this.setLoadingState(true);
-            const userData = await ApiService.getUserByPhone(phone);
+            const userData = await window.ApiService.getUserByPhone(phone);
             
             if (userData) {
-                SessionService.setUser(userData);
+                window.SessionService.setUser(userData);
                 this.redirectBasedOnRole(userData);
             } else {
                 this.showError('Usuário não encontrado');
@@ -111,12 +111,12 @@ class LoginComponent {
         const isDevMode = urlParams.has('dev');
         
         if (isDevMode && phone === '11999999999') {
-            SessionService.setUser({
-                Cargo: CONFIG.ROLES.ENTRY_ATTENDANT,
+            window.SessionService.setUser({
+                Cargo: window.CONFIG.ROLES.ENTRY_ATTENDANT,
                 Nome: 'Atendente de Entrada (Dev)',
                 Id: 'DEV-ATENDENTE-ENTRADA'
             });
-            window.location.href = '../scanner/scanner.component.html';
+            window.location.href = '/pages/scanner/scanner.component.html';
             return true;
         }
         return false;
@@ -226,14 +226,14 @@ class LoginComponent {
 
     redirectBasedOnRole(userData) {
         const routes = {
-            [CONFIG.ROLES.GUEST]: '../convidado/convidado.component.html',
-            [CONFIG.ROLES.ENTRY_ATTENDANT]: '../scanner/scanner.component.html',
-            [CONFIG.ROLES.BOOTH_ATTENDANT]: '../scanner/scanner.component.html'
+            [window.CONFIG.ROLES.GUEST]: '/pages/convidado/convidado.component.html',
+            [window.CONFIG.ROLES.ENTRY_ATTENDANT]: '/pages/scanner/scanner.component.html',
+            [window.CONFIG.ROLES.BOOTH_ATTENDANT]: '/pages/scanner/scanner.component.html'
         };
 
         // Verificação específica para convidado
-        if (userData.Tipo_Qrcode === 'dinamico' && userData.tipo === CONFIG.ROLES.GUEST) {
-            window.location.href = routes[CONFIG.ROLES.GUEST];
+        if (userData.Tipo_Qrcode === 'dinamico' && userData.tipo === window.CONFIG.ROLES.GUEST) {
+            window.location.href = routes[window.CONFIG.ROLES.GUEST];
         } else if (routes[userData.cargo]) {
             window.location.href = routes[userData.cargo];
         } else {

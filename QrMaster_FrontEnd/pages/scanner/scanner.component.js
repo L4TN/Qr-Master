@@ -1,7 +1,10 @@
-import { CONFIG } from '../../js/config.js';
-import { SessionService } from '../../js/services/session.js';
-import { ApiService } from '../../js/services/api.js';
-import { v4 as uuidv4 } from 'https://jspm.dev/uuid';
+// Simple UUID generator for browser compatibility
+function generateUUID() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
 
 class ScannerComponent {
     constructor() {
@@ -21,9 +24,9 @@ class ScannerComponent {
     }
 
     validateAndSetupUser() {
-        const attendant = SessionService.getUser();
+        const attendant = window.SessionService.getUser();
         if (!attendant) {
-            window.location.href = '../login/login.component.html';
+            window.location.href = '/pages/login/login.component.html';
             return;
         }
         this.state.attendant = attendant;
@@ -40,27 +43,148 @@ class ScannerComponent {
     getAvailableProducts() {
         if (!this.state.attendant.produtos) return [];
         
-        return CONFIG.CARDAPIO.filter(product => 
+        return window.CONFIG.CARDAPIO.filter(product => 
             this.state.attendant.produtos.includes(product.index.toString())
         );
     }
 
     async initScanner() {
         try {
+            // Check if we're on HTTPS or localhost
+            if (!this.isSecureContext()) {
+                this.showCameraUnavailableMessage();
+                return;
+            }
+
+            // Check if camera is available
+            const cameras = await Html5Qrcode.getCameras();
+            if (!cameras || cameras.length === 0) {
+                this.showMessage('Nenhuma câmera encontrada', 'error');
+                return;
+            }
+
             this.state.html5QrCode = new Html5Qrcode("qr-reader");
-            await this.state.html5QrCode.start(
-                { facingMode: "environment" },
-                { 
-                    fps: 10,
-                    qrbox: { width: 240, height: 150 },
-                    aspectRatio: 1.0
-                },
-                this.handleScanSuccess.bind(this),
-                this.handleScanError.bind(this)
-            );
+            
+            // Try different camera configurations
+            const cameraConfigs = [
+                { facingMode: "environment" }, // Back camera
+                { facingMode: "user" }, // Front camera
+                cameras[0].id // First available camera
+            ];
+
+            let scannerStarted = false;
+            
+            for (const cameraConfig of cameraConfigs) {
+                try {
+                    await this.state.html5QrCode.start(
+                        cameraConfig,
+                        { 
+                            fps: 10,
+                            qrbox: { width: 240, height: 150 },
+                            aspectRatio: 1.0
+                        },
+                        this.handleScanSuccess.bind(this),
+                        this.handleScanError.bind(this)
+                    );
+                    scannerStarted = true;
+                    console.log('Scanner started with config:', cameraConfig);
+                    break;
+                } catch (configError) {
+                    console.warn('Failed to start with config:', cameraConfig, configError);
+                    continue;
+                }
+            }
+
+            if (!scannerStarted) {
+                throw new Error('Não foi possível iniciar a câmera com nenhuma configuração');
+            }
+
         } catch (error) {
             console.error('Scanner initialization error:', error);
-            this.showMessage('Error accessing camera', 'error');
+            this.showCameraUnavailableMessage();
+        }
+    }
+
+    isSecureContext() {
+        return window.isSecureContext || window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+    }
+
+    showCameraUnavailableMessage() {
+        const scannerStatus = document.getElementById('scanner-status');
+        if (scannerStatus) {
+            scannerStatus.innerHTML = `
+                <div class="camera-unavailable">
+                    <h3>📷 Câmera não disponível</h3>
+                    <p>A câmera não pode ser acessada. Possíveis motivos:</p>
+                    <ul>
+                        <li>Site não está em HTTPS</li>
+                        <li>Permissão de câmera negada</li>
+                        <li>Câmera em uso por outro aplicativo</li>
+                        <li>Dispositivo não possui câmera</li>
+                    </ul>
+                    <p><strong>Solução:</strong> Digite o número do telefone manualmente ou use um dispositivo com câmera.</p>
+                    <button id="manual-input-btn" class="btn-primary">📱 Inserir Telefone Manualmente</button>
+                </div>
+            `;
+            
+            const manualInputBtn = document.getElementById('manual-input-btn');
+            if (manualInputBtn) {
+                manualInputBtn.addEventListener('click', () => this.showManualInput());
+            }
+        }
+    }
+
+    showManualInput() {
+        const scannerSection = document.getElementById('scanner-section');
+        scannerSection.innerHTML = `
+            <div class="manual-input-container">
+                <h2>📱 Inserir Telefone Manualmente</h2>
+                <div class="input-group">
+                    <label for="manual-phone">Telefone do convidado:</label>
+                    <input type="tel" id="manual-phone" placeholder="(11) 99999-9999" maxlength="15">
+                </div>
+                <div class="button-group">
+                    <button id="process-manual-phone" class="btn-primary">Processar</button>
+                    <button id="back-to-scanner" class="btn-secondary">Voltar ao Scanner</button>
+                </div>
+            </div>
+        `;
+
+        // Setup phone mask
+        if (typeof $ !== 'undefined') {
+            $('#manual-phone').mask('(00) 90000-0000', {
+                placeholder: '(11) 99999-9999'
+            });
+        }
+
+        const processBtn = document.getElementById('process-manual-phone');
+        const backBtn = document.getElementById('back-to-scanner');
+        const phoneInput = document.getElementById('manual-phone');
+
+        if (processBtn) {
+            processBtn.addEventListener('click', () => {
+                const phone = phoneInput.value.replace(/\D/g, '');
+                if (this.isValidPhone(phone)) {
+                    this.processGuestData(phone);
+                } else {
+                    this.showMessage('Número de telefone inválido', 'error');
+                }
+            });
+        }
+
+        if (backBtn) {
+            backBtn.addEventListener('click', () => {
+                window.location.reload();
+            });
+        }
+
+        if (phoneInput) {
+            phoneInput.focus();
+            phoneInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    processBtn.click();
+                }
+            });
         }
     }
 
@@ -74,7 +198,7 @@ class ScannerComponent {
                 return;
             }
 
-            this.state.currentGuestId = `${decodedText}-${uuidv4()}`;
+            this.state.currentGuestId = `${decodedText}-${generateUUID()}`;
             await this.processGuestData(decodedText);
         } catch (error) {
             console.error('Scan processing error:', error);
@@ -130,7 +254,7 @@ class ScannerComponent {
 
     async fetchGuestData(phone) {
         try {
-            const userData = await ApiService.getUserByPhone(phone);
+            const userData = await window.ApiService.getUserByPhone(phone);
             
             if (!userData) {
                 this.showMessage('User not registered', 'error');
@@ -157,7 +281,7 @@ class ScannerComponent {
         const attendantRole = this.state.attendant.cargo;
         let actionInput = '';
 
-        if (attendantRole === CONFIG.ROLES.ENTRY_ATTENDANT) {
+        if (attendantRole === window.CONFIG.ROLES.ENTRY_ATTENDANT) {
             actionInput = `
                 <div class="credit-input-group">
                     <label for="credit-amount">Adicionar Crédito</label>
@@ -171,7 +295,7 @@ class ScannerComponent {
                     </div>
                 </div>
             `;
-        } else if (attendantRole === CONFIG.ROLES.BOOTH_ATTENDANT) {
+        } else if (attendantRole === window.CONFIG.ROLES.BOOTH_ATTENDANT) {
             const availableProducts = this.getAvailableProducts();
             const productOptions = availableProducts.map(product => 
                 `<option value="${product.index}" data-price="${product.preco}">${product.item} - R$ ${product.preco.toFixed(2)}</option>`
@@ -204,12 +328,12 @@ class ScannerComponent {
             </div>
         `;
 
-        if (attendantRole === CONFIG.ROLES.ENTRY_ATTENDANT) {
+        if (attendantRole === window.CONFIG.ROLES.ENTRY_ATTENDANT) {
             const creditBtn = document.getElementById('credit-btn');
             if (creditBtn) {
                 creditBtn.addEventListener('click', () => this.handleCreditBalance());
             }
-        } else if (attendantRole === CONFIG.ROLES.BOOTH_ATTENDANT) {
+        } else if (attendantRole === window.CONFIG.ROLES.BOOTH_ATTENDANT) {
             const debitBtn = document.getElementById('debit-btn');
             const productSelect = document.getElementById('product-select');
             
@@ -308,7 +432,7 @@ class ScannerComponent {
                 
                 debugger
 
-                const result = await ApiService.creditBalance(
+                const result = await window.ApiService.creditBalance(
                     this.state.currentGuestData.telefone, 
                     creditAmount, 
                     this.state.attendant.atendente_id || this.state.attendant.Id
@@ -430,7 +554,7 @@ class ScannerComponent {
             try {
                 this.showLoadingState();
                 
-                const result = await ApiService.debitBalance(
+                const result = await window.ApiService.debitBalance(
                     this.state.currentGuestData.telefone, 
                     productPrice, 
                     productName,
